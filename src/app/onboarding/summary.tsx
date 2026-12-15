@@ -39,12 +39,12 @@ export default function Summary() {
             height: 84,
             borderRadius: 42,
             backgroundColor: c.surface,
-            borderColor: c.ok,
+            borderColor: c.success,
             borderWidth: 2,
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-          <Icon name="bag-check-outline" size={40} c="ok" />
+          <Icon name="bag-check-outline" size={40} c="success" />
         </View>
         <Txt v="title" center>
           {t('Order placed')}
@@ -52,7 +52,7 @@ export default function Summary() {
         <Txt c="muted" center>
           {t('Thanks, {name}. A receipt is on its way to {email}.', { name: user?.name.split(' ')[0] ?? '', email: user?.email ?? '' })}
         </Txt>
-        <Txt v="mono" c="accent" accessibilityLabel={t('Order number {id}', { id: orderId ?? '' })}>
+        <Txt v="num" c="accent" accessibilityLabel={t('Order number {id}', { id: orderId ?? '' })}>
           {orderId}
         </Txt>
       </View>
@@ -93,7 +93,7 @@ export default function Summary() {
         <Notice text={t('Transfer of {n} starts once your SIM is active.', { n: fmtPhone(number.value) })} />
       ) : null}
       {sim === 'physical' ? (
-        <Notice tone="warm" icon="bulb-outline" text={t('Demo: tap “My SIM has arrived” to skip the shipping wait.')} />
+        <Notice tone="brand" icon="bulb-outline" text={t('Demo: tap “My SIM has arrived” to skip the shipping wait.')} />
       ) : null}
     </Screen>
   );

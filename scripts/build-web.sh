@@ -8,15 +8,29 @@ npx expo export -p web
 
 # Pages runs Jekyll by default, which hides folders starting with "_" (like _expo/).
 touch dist/.nojekyll
+cp assets/og.png dist/og.png
 
 # Describe the page for link previews.
 node -e '
 const fs = require("fs");
 const f = "dist/index.html";
 let html = fs.readFileSync(f, "utf8");
-const meta = `<meta name="description" content="Nimbus: a React Native (Expo) self-care app for a fictional prepaid carrier, running in the browser with react-native-web." />`;
+const desc = "Nimbus: a React Native (Expo) self-care app for a fictional prepaid carrier, running in the browser with react-native-web.";
+const site = "https://muzz56.github.io/nimbus-app/";
+const meta = [
+  `<meta name="description" content="${desc}" />`,
+  `<meta property="og:type" content="website" />`,
+  `<meta property="og:title" content="Nimbus · a carrier app, from sign-up to self-care" />`,
+  `<meta property="og:description" content="${desc}" />`,
+  `<meta property="og:url" content="${site}" />`,
+  `<meta property="og:image" content="${site}og.png" />`,
+  `<meta property="og:image:width" content="1200" />`,
+  `<meta property="og:image:height" content="630" />`,
+  `<meta name="twitter:card" content="summary_large_image" />`,
+  `<meta name="twitter:image" content="${site}og.png" />`,
+].join("");
 if (!html.includes("name=\"description\"")) html = html.replace("</head>", meta + "</head>");
-html = html.replace("<body>", "<body style=\"background:#121433\">");
+html = html.replace("<body>", "<body style=\"background:#0B0D12\">");
 fs.writeFileSync(f, html);
 '
 

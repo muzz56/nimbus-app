@@ -16,12 +16,14 @@ type Props = {
   stroke?: number;
   color?: keyof Palette;
   center: string;
-  caption: string;
+  /** Small line under the centre figure. */
+  sub?: string;
+  caption?: string;
   delay?: number;
   a11y: string;
 };
 
-export function Ring({ progress, size = 84, stroke = 9, color = 'accent', center, caption, delay = 0, a11y }: Props) {
+export function Ring({ progress, size = 84, stroke = 9, color = 'brand', center, sub, caption, delay = 0, a11y }: Props) {
   const c = useColors();
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
@@ -40,10 +42,10 @@ export function Ring({ progress, size = 84, stroke = 9, color = 'accent', center
       accessibilityRole="progressbar"
       accessibilityLabel={a11y}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
-      style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 6 }}>
+      style={caption ? { flex: 1, minWidth: 0, alignItems: 'center', gap: 6 } : { alignItems: 'center' }}>
       <View style={{ width: size, height: size }}>
         <Svg width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
-          <Circle cx={size / 2} cy={size / 2} r={r} stroke={c.line} strokeWidth={stroke} fill="none" />
+          <Circle cx={size / 2} cy={size / 2} r={r} stroke={c.raised} strokeWidth={stroke} fill="none" />
           <AnimatedCircle
             cx={size / 2}
             cy={size / 2}
@@ -57,14 +59,21 @@ export function Ring({ progress, size = 84, stroke = 9, color = 'accent', center
           />
         </Svg>
         <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' }}>
-          <Txt v="h3" center>
+          <Txt v={size >= 110 ? 'h2' : 'h3'} center style={size >= 110 ? { fontSize: 26, lineHeight: 30 } : undefined}>
             {center}
           </Txt>
+          {sub ? (
+            <Txt v="caption" c="muted" center>
+              {sub}
+            </Txt>
+          ) : null}
         </View>
       </View>
-      <Txt v="small" c="muted" center>
-        {caption}
-      </Txt>
+      {caption ? (
+        <Txt v="small" c="muted" center>
+          {caption}
+        </Txt>
+      ) : null}
     </View>
   );
 }

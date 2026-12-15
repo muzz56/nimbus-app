@@ -163,7 +163,7 @@ export default function AddFunds() {
           ) : null}
         </>
       )}
-      {error ? <Notice tone="bad" icon="alert-circle" text={error} /> : null}
+      {error ? <Notice tone="danger" icon="alert-circle" text={error} /> : null}
     </Screen>
   );
 }

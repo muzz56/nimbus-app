@@ -84,11 +84,11 @@ export default function Review() {
       <OrderSummary lines={lines} />
       <Checkbox checked={agree} onChange={setAgree} label={t('I agree to the Nimbus service terms and the 30-day renewal of my plan.')} />
       {touched && !agree ? (
-        <Txt v="small" c="bad" role="alert">
+        <Txt v="small" c="danger" role="alert">
           {t('Please accept the terms to place your order')}
         </Txt>
       ) : null}
-      {error ? <Notice tone="bad" icon="alert-circle" text={error} /> : null}
+      {error ? <Notice tone="danger" icon="alert-circle" text={error} /> : null}
     </Screen>
   );
 }

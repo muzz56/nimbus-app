@@ -51,7 +51,7 @@ export default function PromoCode() {
   return (
     <Screen back title={t('Promo code')} subtitle={t('Codes give you credit or a discount on your next purchase.')}>
       {promo ? (
-        <Card tone="accent">
+        <Card tone="brand">
           <Txt v="label" c="muted">
             {t('Applied')}
           </Txt>
@@ -85,7 +85,7 @@ export default function PromoCode() {
       <Button variant={found ? 'secondary' : 'primary'} label={t('Validate')} loading={busy} onPress={check} />
       {found ? (
         <>
-          <Notice tone="ok" icon="checkmark-circle" text={t('{code} is valid: {label}', { code: found.code, label: t(found.label) })} />
+          <Notice tone="success" icon="checkmark-circle" text={t('{code} is valid: {label}', { code: found.code, label: t(found.label) })} />
           <Button label={t('Apply code')} onPress={apply} />
         </>
       ) : null}

@@ -87,7 +87,7 @@ export default function EsimInstall() {
             <Icon
               name={isEsim ? 'cloud-download-outline' : 'hardware-chip-outline'}
               size={56}
-              c={phase === 'pending' ? 'warm' : 'accent'}
+              c={phase === 'pending' ? 'warning' : 'accent'}
             />
           </View>
           <Txt v="h2" center accessibilityLiveRegion="polite">
@@ -110,7 +110,7 @@ export default function EsimInstall() {
               accessibilityLabel={t('Install progress')}>
               <Animated.View
                 style={[
-                  { height: 8, borderRadius: 4, backgroundColor: phase === 'installing' ? c.accent : c.ok },
+                  { height: 8, borderRadius: 4, backgroundColor: phase === 'installing' ? c.accent : c.success },
                   isEsim ? bar : { width: '100%' },
                 ]}
               />
@@ -121,7 +121,7 @@ export default function EsimInstall() {
 
       {phase === 'pending' ? (
         <Notice
-          tone="warm"
+          tone="warning"
           icon="time-outline"
           text={t('Your phone hasn’t connected to Nimbus yet. This can take a minute. Check that Airplane mode is off, then check again.')}
         />
@@ -132,7 +132,7 @@ export default function EsimInstall() {
           <Txt v="h3">{t('Before you start')}</Txt>
           {[t('Connect to Wi-Fi'), t('Keep your old SIM in until you’re done'), t('Don’t delete the eSIM once installed')].map((s) => (
             <View key={s} style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center', marginTop: space.sm }}>
-              <Icon name="checkmark-circle-outline" size={20} c="ok" />
+              <Icon name="checkmark-circle-outline" size={20} c="success" />
               <Txt v="small">{s}</Txt>
             </View>
           ))}
@@ -140,7 +140,7 @@ export default function EsimInstall() {
       ) : null}
       {phase === 'check' ? (
         <Notice
-          tone="warm"
+          tone="brand"
           icon="bulb-outline"
           text={t('Demo: the first status check says “not installed yet”; the retry activates you.')}
         />

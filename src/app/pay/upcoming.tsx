@@ -41,7 +41,7 @@ export default function Upcoming() {
       />
       {short > 0 && !settings.autoPay ? (
         <Notice
-          tone="warm"
+          tone="warning"
           text={t('Add {amount} before {date} or turn on auto-pay to avoid a pause in service.', {
             amount: fmtMoney(short),
             date: fmtDate(renewalDate, lang),

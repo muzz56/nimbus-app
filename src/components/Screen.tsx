@@ -5,10 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { useApp } from '@/store/app';
-import { radius, space, TOUCH, useColors } from '@/theme';
+import { GUTTER, radius, space, useColors } from '@/theme';
+
+import { useOnline } from '@/lib/online';
 
 import { Icon } from './Icon';
 import { Txt } from './Txt';
+import { Notice } from './ui';
 
 type Props = {
   title?: string;
@@ -49,24 +52,29 @@ export function Screen({ title, subtitle, back, step, footer, children, tab, hea
               onPress={goBack}
               accessibilityRole="button"
               accessibilityLabel={t('Back')}
-              hitSlop={8}
-              style={({ pressed }) => [styles.back, { backgroundColor: c.surface, borderColor: c.line }, pressed && { opacity: 0.7 }]}>
-              <Icon name="chevron-back" size={22} />
+              hitSlop={4}
+              style={(s: { pressed: boolean; hovered?: boolean }) => [
+                styles.back,
+                { backgroundColor: s.pressed || s.hovered ? c.lineStrong : c.raised },
+              ]}>
+              <Icon name="chevron-back" size={22} stroke={2} />
             </Pressable>
           ) : null}
           {step ? (
             <View
-              style={{ flex: 1, gap: 6 }}
+              style={styles.progress}
               accessible
               accessibilityRole="progressbar"
               accessibilityLabel={t('Step {n} of {of}', step)}
               accessibilityValue={{ min: 0, max: step.of, now: step.n }}>
-              <Txt v="label" c="muted">
-                {t('Step {n} of {of}', step)}
-              </Txt>
-              <View style={[styles.track, { backgroundColor: c.line }]}>
-                <View style={[styles.fill, { backgroundColor: c.accent, width: `${(step.n / step.of) * 100}%` }]} />
+              <View style={styles.segments}>
+                {Array.from({ length: step.of }, (_, i) => (
+                  <View key={i} style={[styles.segment, { backgroundColor: i < step.n ? c.brand : c.line }]} />
+                ))}
               </View>
+              <Txt v="caption" c="subtle" tabular>
+                {t('{n} of {of}', step)}
+              </Txt>
             </View>
           ) : (
             <View style={{ flex: 1 }} />
@@ -80,8 +88,9 @@ export function Screen({ title, subtitle, back, step, footer, children, tab, hea
         style={{ flex: 1 }}
         contentContainerStyle={[styles.body, { paddingBottom: (tab ? space.xl : insets.bottom) + space.xl }]}
         keyboardShouldPersistTaps="handled">
+        <OfflineBanner />
         {title ? (
-          <View style={{ gap: 6, marginBottom: space.sm }}>
+          <View style={{ gap: space.sm, marginBottom: space.xs, maxWidth: 560 }}>
             <Txt v="title">{title}</Txt>
             {subtitle ? <Txt c="muted">{subtitle}</Txt> : null}
           </View>
@@ -98,11 +107,19 @@ export function Screen({ title, subtitle, back, step, footer, children, tab, hea
   );
 }
 
+function OfflineBanner() {
+  const t = useT();
+  const online = useOnline();
+  if (online) return null;
+  return <Notice tone="warning" title={t('You’re offline')} text={t('Your plan still works. Changes you make here will save when you’re back online.')} />;
+}
+
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xl, paddingBottom: space.sm, minHeight: 56 },
-  back: { width: TOUCH, height: TOUCH, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
-  fill: { height: 6, borderRadius: 3 },
-  body: { paddingHorizontal: space.xl, paddingTop: space.sm, gap: space.lg },
-  footer: { paddingHorizontal: space.xl, paddingTop: space.md, gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingHorizontal: GUTTER, paddingBottom: space.sm, minHeight: 56 },
+  back: { width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  progress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  segments: { flex: 1, flexDirection: 'row', gap: 4 },
+  segment: { flex: 1, height: 4, borderRadius: 2 },
+  body: { paddingHorizontal: GUTTER, paddingTop: space.md, gap: space.xl },
+  footer: { paddingHorizontal: GUTTER, paddingTop: space.md, gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
 });

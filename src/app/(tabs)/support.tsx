@@ -93,9 +93,9 @@ export default function Support() {
         }}
         title={t('Contact us')}>
         {chatSent ? (
-          <Card tone="accent">
+          <Card tone="brand">
             <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
-              <Icon name="checkmark-circle" c="ok" />
+              <Icon name="checkmark-circle" c="success" />
               <Txt v="small" style={{ flex: 1 }} accessibilityLiveRegion="polite">
                 {t('You’re in the queue. An agent usually replies in about 2 minutes. (Demo: nobody will reply.)')}
               </Txt>

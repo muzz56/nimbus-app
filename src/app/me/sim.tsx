@@ -105,7 +105,7 @@ export default function ChangeSim() {
 
       <Sheet open={sheet} onClose={() => setSheet(false)} title={option === 'esim' ? t('Buy an eSIM') : t('Order a replacement SIM')}>
         <OrderSummary lines={[{ label: option === 'esim' ? t('eSIM') : t('Replacement SIM + shipping'), amount: price }]} />
-        {error ? <Notice tone="bad" icon="alert-circle" text={error} /> : null}
+        {error ? <Notice tone="danger" icon="alert-circle" text={error} /> : null}
         <Button label={t('Pay {amount}', { amount: `$${price}.00` })} icon="lock-closed" loading={busy} onPress={buy} />
       </Sheet>
     </Screen>

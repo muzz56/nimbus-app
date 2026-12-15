@@ -1,114 +1,129 @@
 import { type Href, router } from 'expo-router';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Icon } from '@/components/Icon';
-import { Logo } from '@/components/Logo';
 import { Ring } from '@/components/Ring';
 import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
-import { Badge, Button, Card, ListCard, Row, Section } from '@/components/ui';
+import { Amount, Badge, Button, Card, ListCard, Notice, Row, Section } from '@/components/ui';
 import { planById } from '@/data/catalog';
 import { useLang, useT } from '@/i18n';
 import { daysUntil, fmtDate, fmtMoney, fmtPhone } from '@/lib/format';
-import { usePlan, useApp } from '@/store/app';
-import { space } from '@/theme';
+import { useApp, usePlan } from '@/store/app';
+import { space, useColors } from '@/theme';
 
 const HOTSPOT: Record<string, number> = { drizzle: 5, breeze: 10, gale: 25, storm: 50 };
 
+function greeting(hour: number) {
+  if (hour < 12) return 'Good morning, {name}';
+  if (hour < 18) return 'Good afternoon, {name}';
+  return 'Good evening, {name}';
+}
+
 export default function Subscription() {
   const t = useT();
+  const c = useColors();
   const lang = useLang();
   const plan = usePlan();
-  const { user, number, balance, renewalDate, usage, addOns, promo, pendingPlanId } = useApp();
+  const { user, number, balance, renewalDate, usage, addOns, promo, pendingPlanId, settings } = useApp();
   const days = daysUntil(renewalDate);
   const totalData = plan?.dataGb ? plan.dataGb + usage.bonusData : null;
+  const left = totalData ? Math.max(0, Math.round((totalData - usage.dataUsed) * 10) / 10) : null;
   const hotspotCap = HOTSPOT[plan?.id ?? 'breeze'] ?? 10;
   const pending = planById(pendingPlanId);
+  const due = (pending ?? plan)?.price ?? 0;
+  const short = Math.max(0, Math.round((due - balance) * 100) / 100);
+  const first = user?.name.split(' ')[0] ?? '';
 
   return (
-    <Screen tab headerRight={<Logo size={36} />}>
-      <View style={{ gap: 4 }}>
-        <Txt v="title">{t('Hi {name}', { name: user?.name.split(' ')[0] ?? '' })}</Txt>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
-          <Txt c="muted">{number ? fmtPhone(number.value) : ''}</Txt>
-          <Badge label={`${plan?.name ?? ''} · ${fmtMoney(plan?.price ?? 0)}`} tone="accent" />
+    <Screen tab>
+      <View style={{ gap: 2 }}>
+        <Txt v="small" c="muted" tabular>
+          {[plan?.name, number ? fmtPhone(number.value) : null].filter(Boolean).join(' · ')}
+        </Txt>
+        <Txt v="title">{t(greeting(new Date().getHours()), { name: first })}</Txt>
+      </View>
+
+      <View style={{ gap: space.md }}>
+        <View style={{ gap: 4 }}>
+          <Txt v="label" c="muted">
+            {t('Balance')}
+          </Txt>
+          <Amount value={balance} size={48} label={t('Balance')} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
+            <Txt v="small" c="muted" tabular>
+              {t('Renews {date} · in {n} days', { date: fmtDate(renewalDate, lang), n: days })}
+            </Txt>
+            {short > 0 ? (
+              <Badge label={t('{amount} short', { amount: fmtMoney(short) })} tone={settings.autoPay ? 'neutral' : 'warning'} />
+            ) : (
+              <Badge label={t('Covered')} tone="success" icon="checkmark" />
+            )}
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          <Button small label={t('Add funds')} icon="add" onPress={() => router.push('/pay/add-funds')} style={{ flex: 1 }} />
+          <Button small variant="secondary" label={t('Add data')} icon="bag-add" onPress={() => router.push('/sub/shop')} style={{ flex: 1 }} />
         </View>
       </View>
 
-      <Card tone="raised">
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.md }}>
-          <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 170 }}>
-            <Txt v="label" c="muted">
-              {t('Balance')}
-            </Txt>
-            <Txt v="display">{fmtMoney(balance)}</Txt>
-            <Txt v="small" c="muted">
-              {t('Renews {date} · in {n} days', { date: fmtDate(renewalDate, lang), n: days })}
-            </Txt>
-          </View>
-          <Button small label={t('Add funds')} icon="add" onPress={() => router.push('/pay/add-funds')} />
-        </View>
-      </Card>
-
-      <Section title={t('Usage this cycle')}>
+      <Section title={t('This cycle')}>
         <Card>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xl }}>
             <Ring
+              size={124}
+              stroke={12}
               progress={totalData ? usage.dataUsed / totalData : Math.min(1, usage.dataUsed / 100)}
-              center={`${usage.dataUsed}`}
-              caption={totalData ? t('of {n} GB data', { n: totalData }) : t('GB · unlimited')}
+              center={left !== null ? `${left}` : '∞'}
+              sub={left !== null ? t('GB left') : t('Unlimited')}
               a11y={
                 totalData
                   ? t('{used} of {total} GB data used', { used: usage.dataUsed, total: totalData })
                   : t('{used} GB used, unlimited data', { used: usage.dataUsed })
               }
             />
-            <Ring
-              progress={usage.hotspotUsed / hotspotCap}
-              color="sky"
-              delay={150}
-              center={`${usage.hotspotUsed}`}
-              caption={t('of {n} GB hotspot', { n: hotspotCap })}
-              a11y={t('{used} of {total} GB hotspot used', { used: usage.hotspotUsed, total: hotspotCap })}
-            />
-            <Ring
-              progress={(30 - days) / 30}
-              color="warm"
-              delay={300}
-              center={`${days}`}
-              caption={t('days left')}
-              a11y={t('{n} days left in this cycle', { n: days })}
-            />
+            <View style={{ flex: 1, gap: space.lg }}>
+              <Meter
+                label={t('Data used')}
+                value={totalData ? `${usage.dataUsed} / ${totalData} GB` : `${usage.dataUsed} GB`}
+                progress={totalData ? usage.dataUsed / totalData : 0.2}
+                color={c.brand}
+              />
+              <Meter
+                label={t('Hotspot')}
+                value={`${usage.hotspotUsed} / ${hotspotCap} GB`}
+                progress={usage.hotspotUsed / hotspotCap}
+                color={c.info}
+              />
+              <Meter label={t('Cycle')} value={t('{n} days left', { n: days })} progress={(30 - days) / 30} color={c.muted} />
+            </View>
           </View>
-          <View style={{ marginTop: space.lg, gap: 2 }}>
-            {[
-              ['call-outline', t('Talk'), t('Unlimited')],
-              ['chatbubble-outline', t('Text'), t('Unlimited')],
-              [
-                'cellular-outline',
-                t('Data'),
-                totalData ? t('{left} GB left', { left: Math.max(0, Math.round((totalData - usage.dataUsed) * 10) / 10) }) : t('Unlimited'),
-              ],
-              ...(usage.bonusData ? [['add-circle-outline', t('Bonus data'), `+${usage.bonusData} GB`]] : []),
-            ].map(([icon, k, v]) => (
-              <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 6 }}>
-                <Icon name={icon} size={18} c="muted" />
-                <Txt v="small" style={{ flex: 1 }}>
-                  {k}
-                </Txt>
-                <Txt v="small" c="muted">
-                  {v}
-                </Txt>
-              </View>
-            ))}
+          <View style={[styles.split, { borderTopColor: c.line }]}>
+            <Txt v="small" c="muted">
+              {t('Talk and text')}
+            </Txt>
+            <Txt v="small" style={{ fontFamily: 'InstrumentSans_600SemiBold' }}>
+              {t('Unlimited')}
+            </Txt>
           </View>
+          {usage.bonusData ? (
+            <View style={[styles.split, { borderTopColor: c.line }]}>
+              <Txt v="small" c="muted">
+                {t('Bonus data')}
+              </Txt>
+              <Txt v="small" tabular c="success" style={{ fontFamily: 'InstrumentSans_600SemiBold' }}>
+                +{usage.bonusData} GB
+              </Txt>
+            </View>
+          ) : null}
         </Card>
       </Section>
 
       {pending ? (
-        <Card tone="accent">
-          <Txt v="small">{t('Switching to {plan} on {date}.', { plan: pending.name, date: fmtDate(renewalDate, lang) })}</Txt>
-        </Card>
+        <Notice
+          tone="info"
+          icon="swap-vertical"
+          text={t('Switching to {plan} on {date}.', { plan: pending.name, date: fmtDate(renewalDate, lang) })}
+        />
       ) : null}
 
       <Section title={t('Manage')}>
@@ -122,7 +137,7 @@ export default function Subscription() {
           <Row
             icon="swap-vertical-outline"
             title={t('Change plan')}
-            subtitle={plan ? `${plan.name} · ${plan.dataGb ? `${plan.dataGb} GB` : t('Unlimited')}` : ''}
+            subtitle={plan ? `${plan.name} · ${plan.dataGb ? `${plan.dataGb} GB` : t('Unlimited')} · ${fmtMoney(plan.price)}` : ''}
             onPress={() => router.push('/sub/change-plan')}
           />
           <Row
@@ -153,3 +168,34 @@ export default function Subscription() {
     </Screen>
   );
 }
+
+function Meter({ label, value, progress, color }: { label: string; value: string; progress: number; color: string }) {
+  const c = useColors();
+  return (
+    <View style={{ gap: 6 }} accessible accessibilityLabel={`${label}, ${value}`}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
+        <Txt v="caption" c="muted">
+          {label}
+        </Txt>
+        <Txt v="caption" tabular>
+          {value}
+        </Txt>
+      </View>
+      <View style={[styles.track, { backgroundColor: c.raised }]}>
+        <View style={[styles.fill, { width: `${Math.min(100, Math.max(2, progress * 100))}%`, backgroundColor: color }]} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  split: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: space.lg,
+    paddingTop: space.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  fill: { height: 6, borderRadius: 3 },
+});

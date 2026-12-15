@@ -87,12 +87,12 @@ function SimulatedFaceId({
             height: 120,
             borderRadius: 28,
             borderWidth: 2,
-            borderColor: state === 'ok' ? c.ok : c.accent,
+            borderColor: state === 'ok' ? c.success : c.accent,
             alignItems: 'center',
             justifyContent: 'center',
             overflow: 'hidden',
           }}>
-          <Icon name={state === 'ok' ? 'checkmark-circle' : 'scan-outline'} size={64} c={state === 'ok' ? 'ok' : 'accent'} />
+          <Icon name={state === 'ok' ? 'checkmark-circle' : 'scan-outline'} size={64} c={state === 'ok' ? 'success' : 'accent'} />
           {state === 'scan' ? (
             <Animated.View style={[{ position: 'absolute', left: 10, right: 10, height: 2, backgroundColor: c.accent }, line]} />
           ) : null}

@@ -129,7 +129,7 @@ export default function Port() {
             hint={t('We check it can be transferred before you continue.')}
             onSubmitEditing={validateNumber}
           />
-          <Notice tone="warm" icon="bulb-outline" text={t('Demo: numbers ending in 0000 are not eligible, so you can see the error.')} />
+          <Notice tone="brand" icon="bulb-outline" text={t('Demo: numbers ending in 0000 are not eligible, so you can see the error.')} />
         </>
       ) : null}
 
@@ -142,7 +142,7 @@ export default function Port() {
               ))}
             </View>
             {touched && !provider ? (
-              <Txt v="small" c="bad" role="alert">
+              <Txt v="small" c="danger" role="alert">
                 {t('Choose your current provider')}
               </Txt>
             ) : null}
@@ -241,12 +241,12 @@ export default function Port() {
             label={t('I authorise Nimbus to transfer this number and I am the account holder or have their permission.')}
           />
           {touched && !authorised ? (
-            <Txt v="small" c="bad" role="alert">
+            <Txt v="small" c="danger" role="alert">
               {t('Please confirm to continue')}
             </Txt>
           ) : null}
           {kind === 'landline' ? (
-            <Notice tone="warm" text={t('You’ll get a temporary Nimbus number until the transfer finishes.')} />
+            <Notice tone="info" text={t('You’ll get a temporary Nimbus number until the transfer finishes.')} />
           ) : null}
         </>
       ) : null}
@@ -256,5 +256,5 @@ export default function Port() {
 
 function StepPip({ on }: { on: boolean }) {
   const c = useColors();
-  return <View style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: on ? c.ok : c.line }} />;
+  return <View style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: on ? c.ink : c.raised }} />;
 }

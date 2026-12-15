@@ -13,7 +13,7 @@ import { space, useColors } from '@/theme';
 
 const FRIENDS = [
   { name: 'Jordan P.', status: 'Joined · $10 earned' },
-  { name: 'Sam K.', status: 'Invited · waiting' },
+  { name: 'Priya K.', status: 'Invited · waiting' },
 ];
 
 export default function Referrals() {
@@ -51,13 +51,20 @@ export default function Referrals() {
 
   return (
     <Screen back title={t('Refer a friend')} subtitle={t('Give $10, get $10 and 500 points for each friend who joins.')}>
-      <Card tone="accent">
-        <View style={{ alignItems: 'center', gap: space.sm }}>
-          <Icon name="gift" size={40} c="warm" />
-          <Txt v="label" c="muted">
-            {t('Your referral link')}
-          </Txt>
-          <Txt v="mono" c="accent" selectable center>
+      <Card>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="gift" c="brandText" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt v="h3">{t('Your referral link')}</Txt>
+            <Txt v="small" c="muted">
+              {t('2 friends invited · $10 earned')}
+            </Txt>
+          </View>
+        </View>
+        <View style={{ marginTop: space.lg, paddingHorizontal: space.md, paddingVertical: space.md, borderRadius: 10, backgroundColor: c.sunken, borderWidth: 1, borderColor: c.line }}>
+          <Txt v="num" selectable numberOfLines={1}>
             {link}
           </Txt>
         </View>
@@ -73,7 +80,7 @@ export default function Referrals() {
           ))}
         </ListCard>
       </Section>
-      <View style={{ flexDirection: 'row', gap: space.md, padding: space.md, borderRadius: 12, backgroundColor: c.surface }}>
+      <View style={{ flexDirection: 'row', gap: space.md, paddingHorizontal: space.xs }}>
         <Icon name="information-circle-outline" c="muted" />
         <Txt v="small" c="muted" style={{ flex: 1 }}>
           {t('Credit lands after your friend’s first renewal. Fictional programme: nothing is paid out.')}

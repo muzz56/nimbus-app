@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { Sheet } from '@/components/Sheet';
 import { toast } from '@/components/Toast';
 import { Txt } from '@/components/Txt';
-import { Button, Card, ListCard, Row, Section } from '@/components/ui';
+import { Badge, Button, Card, ListCard, Row, Section } from '@/components/ui';
 import { REWARDS, type Reward } from '@/data/catalog';
 import { useT } from '@/i18n';
 import { generic } from '@/lib/api';
@@ -40,60 +40,56 @@ export default function Rewards() {
 
   return (
     <Screen tab title={t('Rewards')}>
-      <Card tone="raised">
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-          <View
-            style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="star" size={28} c="warm" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Txt v="label" c="muted">
-              {t('Points balance')}
-            </Txt>
-            <Txt v="display" accessibilityLabel={t('{n} points', { n: points })}>
+      <View style={{ gap: space.md }}>
+        <View style={{ gap: 4 }}>
+          <Txt v="label" c="muted">
+            {t('Points balance')}
+          </Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
+            <Txt v="amount" style={{ fontSize: 48, lineHeight: 52 }} accessibilityLabel={t('{n} points', { n: points })}>
               {points.toLocaleString()}
+            </Txt>
+            <Txt v="h3" c="muted">
+              {t('pts')}
             </Txt>
           </View>
         </View>
-        <View style={{ marginTop: space.lg, gap: 6 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Txt v="label">{t('Silver')}</Txt>
-            <Txt v="label" c="warm">
-              {t('Gold')}
+        <Card>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Badge label={t('Silver')} tone="neutral" icon="star" />
+            <Txt v="caption" c="muted" tabular>
+              {Math.min(points, GOLD).toLocaleString()} / {GOLD.toLocaleString()}
             </Txt>
           </View>
           <View
-            style={{ height: 8, borderRadius: 4, backgroundColor: c.line, overflow: 'hidden' }}
+            style={{ height: 6, borderRadius: 3, backgroundColor: c.raised, overflow: 'hidden', marginTop: space.md }}
             accessibilityRole="progressbar"
             accessibilityLabel={t('{n} points to Gold', { n: Math.max(0, GOLD - points) })}
             accessibilityValue={{ min: 0, max: GOLD, now: Math.min(points, GOLD) }}>
-            <View style={{ width: `${tierProgress * 100}%`, height: 8, backgroundColor: c.warm }} />
+            <View style={{ width: `${tierProgress * 100}%`, height: 6, borderRadius: 3, backgroundColor: c.brand }} />
           </View>
-          <Txt v="small" c="muted">
-            {points >= GOLD ? t('You’re Gold. Enjoy 2× points.') : t('{n} more points to reach Gold', { n: GOLD - points })}
+          <Txt v="small" c="muted" style={{ marginTop: space.md }}>
+            {points >= GOLD ? t('You’re Gold. Enjoy 2× points.') : t('{n} more points to reach Gold, where every dollar earns 2×.', { n: GOLD - points })}
           </Txt>
-        </View>
-      </Card>
+        </Card>
+      </View>
 
       <Section title={t('Redeem')}>
-        {REWARDS.map((r) => {
-          const done = redeemed.includes(r.id);
-          const afford = points >= r.cost;
-          return (
-            <Card key={r.id}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                <View
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 22,
-                    backgroundColor: c.raised,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                  <Icon name={`${r.icon}-outline`} c="accent" />
+        <ListCard>
+          {REWARDS.map((r, i) => {
+            const done = redeemed.includes(r.id);
+            const afford = points >= r.cost;
+            return (
+              <View
+                key={r.id}
+                style={[
+                  { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg },
+                  i < REWARDS.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line },
+                ]}>
+                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.raised, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={r.icon} c="ink" />
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, gap: 1 }}>
                   <Txt v="h3">{t(r.title)}</Txt>
                   <Txt v="small" c="muted">
                     {t(r.detail)}
@@ -101,17 +97,19 @@ export default function Rewards() {
                 </View>
                 <Button
                   small
-                  variant={done ? 'secondary' : 'primary'}
+                  variant={done ? 'ghost' : 'tonal'}
+                  icon={done ? 'checkmark' : undefined}
                   label={done ? t('Redeemed') : t('{n} pts', { n: r.cost })}
                   a11yLabel={`${t(r.title)}: ${done ? t('Redeemed') : t('{n} points', { n: r.cost })}`}
                   a11yHint={done ? undefined : afford ? t('Redeem {title}', { title: t(r.title) }) : t('Not enough points')}
                   disabled={done || !afford}
                   onPress={() => setPicked(r)}
+                  style={{ minHeight: 40, paddingHorizontal: space.md }}
                 />
               </View>
-            </Card>
-          );
-        })}
+            );
+          })}
+        </ListCard>
       </Section>
 
       <Section title={t('Earn more')}>

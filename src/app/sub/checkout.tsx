@@ -98,7 +98,7 @@ export default function Checkout() {
           />
         </View>
       </Section>
-      {error ? <Notice tone="bad" icon="alert-circle" text={error} /> : null}
+      {error ? <Notice tone="danger" icon="alert-circle" text={error} /> : null}
     </Screen>
   );
 }

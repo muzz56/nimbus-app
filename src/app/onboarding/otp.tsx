@@ -109,7 +109,7 @@ export default function Otp() {
           {cells.map((d, i) => (
             <View
               key={i}
-              style={[styles.cell, { backgroundColor: c.surface, borderColor: error ? c.bad : i === code.length ? c.accent : c.line }]}>
+              style={[styles.cell, { backgroundColor: c.surface, borderColor: error ? c.danger : i === code.length ? c.accent : c.line }]}>
               <Txt v="title">{d}</Txt>
             </View>
           ))}
@@ -129,11 +129,11 @@ export default function Otp() {
         caretHidden
       />
       {error ? (
-        <Txt v="small" c="bad" role="alert" accessibilityLiveRegion="polite">
+        <Txt v="small" c="danger" role="alert" accessibilityLiveRegion="polite">
           {error}
         </Txt>
       ) : null}
-      <Notice icon="key-outline" tone="warm" text={t('Demo hint: any 6 digits work, for example 123456.')} />
+      <Notice icon="key-outline" tone="brand" text={t('Demo hint: any 6 digits work, for example 123456.')} />
       <View style={styles.row}>
         <Txt v="small" c="muted">
           {t("Didn't get it?")}

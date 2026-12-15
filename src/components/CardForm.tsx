@@ -62,7 +62,7 @@ export function CardFields({ form }: { form: CardFormState }) {
     <View style={{ gap: space.md }}>
       <Notice
         icon="card-outline"
-        tone="warm"
+        tone="brand"
         text={t('Use the test card 4242 4242 4242 4242, any future date and any CVC. Nothing is charged.')}
       />
       <Button small variant="secondary" icon="flash-outline" label={t('Fill in the test card')} onPress={form.fillTest} />

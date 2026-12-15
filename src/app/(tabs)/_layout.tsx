@@ -1,4 +1,5 @@
 import { Redirect, Tabs } from 'expo-router';
+import { View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { useT } from '@/i18n';
@@ -6,11 +7,11 @@ import { useApp } from '@/store/app';
 import { fonts, useColors } from '@/theme';
 
 const TABS = [
-  { name: 'subscription', title: 'Subscription', icon: 'pie-chart' },
-  { name: 'payment', title: 'Payment', icon: 'wallet' },
-  { name: 'rewards', title: 'Rewards', icon: 'gift' },
-  { name: 'account', title: 'Account', icon: 'person-circle' },
-  { name: 'support', title: 'Support', icon: 'help-buoy' },
+  { name: 'subscription', title: 'Plan', a11y: 'Subscription', icon: 'pie-chart' },
+  { name: 'payment', title: 'Payment', a11y: 'Payment', icon: 'wallet' },
+  { name: 'rewards', title: 'Rewards', a11y: 'Rewards', icon: 'gift' },
+  { name: 'account', title: 'Account', a11y: 'Account', icon: 'person-circle' },
+  { name: 'support', title: 'Help', a11y: 'Support', icon: 'help-buoy' },
 ] as const;
 
 export default function TabLayout() {
@@ -22,10 +23,10 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: c.accent,
-        tabBarInactiveTintColor: c.muted,
-        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line, minHeight: 60 },
-        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 10, letterSpacing: -0.1 },
+        tabBarActiveTintColor: c.ink,
+        tabBarInactiveTintColor: c.subtle,
+        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line, minHeight: 64, paddingTop: 6 },
+        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11, marginTop: 2 },
         tabBarItemStyle: { minHeight: 52, paddingHorizontal: 0 },
         sceneStyle: { backgroundColor: c.bg },
       }}>
@@ -35,9 +36,19 @@ export default function TabLayout() {
           name={tab.name}
           options={{
             title: t(tab.title),
-            tabBarAccessibilityLabel: t(tab.title),
+            tabBarAccessibilityLabel: t(tab.a11y),
             tabBarIcon: ({ focused }) => (
-              <Icon name={focused ? tab.icon : `${tab.icon}-outline`} size={24} c={focused ? 'accent' : 'muted'} />
+              <View
+                style={{
+                  width: 52,
+                  height: 30,
+                  borderRadius: 15,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: focused ? c.brandSoft : 'transparent',
+                }}>
+                <Icon name={tab.icon} size={22} c={focused ? 'brandText' : 'subtle'} stroke={focused ? 2.25 : 1.75} />
+              </View>
             ),
           }}
         />

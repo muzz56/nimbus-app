@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
-import { Button, Chip, Choice, Section, Segmented } from '@/components/ui';
+import { Button, Chip, Choice, Section, Segmented, Skeleton } from '@/components/ui';
 import { AREA_CODES } from '@/data/catalog';
 import { useT } from '@/i18n';
 import { suggestNumbers } from '@/lib/api';
@@ -81,7 +81,14 @@ export default function NumberStep() {
             title={t('Pick one of these numbers')}
             action={<Button small variant="ghost" icon="refresh" label={t('More')} onPress={() => refresh()} disabled={loading} />}>
             {loading ? (
-              <ActivityIndicator color={c.accent} style={{ padding: space.xl }} accessibilityLabel={t('Finding numbers')} />
+              <View style={{ gap: space.sm }} accessibilityRole="progressbar" accessibilityLabel={t('Finding numbers')}>
+                {[0, 1, 2, 3].map((i) => (
+                  <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: 14, borderWidth: 1, borderColor: c.line }}>
+                    <Skeleton w={36} h={36} r={10} />
+                    <Skeleton w="45%" h={16} />
+                  </View>
+                ))}
+              </View>
             ) : (
               <View accessibilityRole="radiogroup" accessibilityLabel={t('Suggested numbers')} style={{ gap: space.sm }}>
                 {options.map((n) => (

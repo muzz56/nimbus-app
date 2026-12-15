@@ -9,6 +9,17 @@ export const fmtDate = (iso: string, lang: 'en' | 'fr' = 'en') =>
     year: 'numeric',
   });
 
+/** "Today", "Yesterday", "3 days ago", then a short date. */
+export const fmtRelative = (iso: string, lang: 'en' | 'fr' = 'en') => {
+  const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((start(new Date()) - start(new Date(iso))) / 86_400_000);
+  const fr = lang === 'fr';
+  if (days <= 0) return fr ? 'Aujourd’hui' : 'Today';
+  if (days === 1) return fr ? 'Hier' : 'Yesterday';
+  if (days < 7) return fr ? `Il y a ${days} jours` : `${days} days ago`;
+  return new Date(iso).toLocaleDateString(fr ? 'fr-CA' : 'en-US', { month: 'short', day: 'numeric' });
+};
+
 export const daysUntil = (iso: string) => Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
 
 export const addDays = (days: number, from = new Date()) => {

@@ -93,7 +93,7 @@ export default function Biometrics() {
         ))}
       </Card>
       {support && !support.available ? (
-        <Notice tone="warm" text={t('This device has no biometrics set up. You can turn it on later in Account.')} />
+        <Notice tone="info" text={t('This device has no biometrics set up. You can turn it on later in Account.')} />
       ) : null}
       {support?.simulated ? <Notice text={t('On the web this step is simulated.')} /> : null}
       {element}

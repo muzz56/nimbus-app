@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
-import { Button, Card, Chip } from '@/components/ui';
+import { toast } from '@/components/Toast';
+import { Button, Chip, ListCard } from '@/components/ui';
 import { ADD_ONS, type AddOnCategory } from '@/data/catalog';
 import { useT } from '@/i18n';
 import { fmtMoney } from '@/lib/format';
@@ -17,13 +18,21 @@ const ICON: Record<AddOnCategory, string> = { data: 'cellular-outline', travel: 
 export default function Shop() {
   const t = useT();
   const c = useColors();
-  const { cart, set } = useApp();
+  const { cart: saved, set } = useApp();
+  // Ignore ids that are no longer in the catalogue (e.g. from an older saved state).
+  const cart = saved.filter((id) => ADD_ONS.some((a) => a.id === id));
   const [filter, setFilter] = useState<'all' | AddOnCategory>('all');
   const [sort, setSort] = useState<'featured' | 'price'>('featured');
 
   const items = ADD_ONS.filter((a) => filter === 'all' || a.category === filter).sort((a, b) => (sort === 'price' ? a.price - b.price : 0));
   const total = cart.reduce((s, id) => s + (ADD_ONS.find((a) => a.id === id)?.price ?? 0), 0);
-  const toggle = (id: string) => set({ cart: cart.includes(id) ? cart.filter((x) => x !== id) : [...cart, id] });
+  const toggle = (id: string) => {
+    if (!cart.includes(id)) return set({ cart: [...cart, id] });
+    const name = t(ADD_ONS.find((a) => a.id === id)?.name ?? '');
+    const before = cart;
+    set({ cart: cart.filter((x) => x !== id) });
+    toast(t('Removed {name}', { name }), 'ok', { label: t('Undo'), onPress: () => set({ cart: before }) });
+  };
 
   const filters: { value: 'all' | AddOnCategory; label: string }[] = [
     { value: 'all', label: t('All') },
@@ -60,7 +69,7 @@ export default function Shop() {
         {filters.map((f) => (
           <Chip key={f.value} label={f.label} selected={filter === f.value} onPress={() => setFilter(f.value)} />
         ))}
-        <View style={{ width: 1, backgroundColor: c.line, marginHorizontal: 4 }} />
+        <View style={{ width: 1, backgroundColor: c.lineStrong, marginHorizontal: 4, marginVertical: 8 }} />
         <Chip
           label={sort === 'price' ? t('Price: low to high') : t('Sort: featured')}
           selected={sort === 'price'}
@@ -70,43 +79,51 @@ export default function Shop() {
       <Txt v="small" c="muted" accessibilityLiveRegion="polite">
         {t('{n} add-ons', { n: items.length })}
       </Txt>
-      {items.map((a) => {
-        const inCart = cart.includes(a.id);
-        return (
-          <Card key={a.id} tone={inCart ? 'accent' : undefined}>
-            <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
-              <View
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 22,
-                  backgroundColor: c.raised,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                <Icon name={ICON[a.category]} c="accent" />
+      <ListCard>
+        {items.map((a, i) => {
+          const inCart = cart.includes(a.id);
+          return (
+            <View
+              key={a.id}
+              style={[
+                styles.item,
+                i < items.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line },
+              ]}>
+              <View style={[styles.tile, { backgroundColor: inCart ? c.brand : c.raised }]}>
+                <Icon name={ICON[a.category]} c={inCart ? 'onBrand' : 'ink'} />
               </View>
-              <View style={{ flex: 1 }}>
-                <Txt v="h3">{t(a.name)}</Txt>
+              <View style={{ flex: 1, gap: 2 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
+                  <Txt v="h3" style={{ flex: 1 }}>
+                    {t(a.name)}
+                  </Txt>
+                  <Txt v="num" style={{ fontSize: 16, lineHeight: 22, fontFamily: 'InstrumentSans_600SemiBold' }}>
+                    {fmtMoney(a.price)}
+                  </Txt>
+                </View>
                 <Txt v="small" c="muted">
                   {t(a.description)}
                 </Txt>
+                <Button
+                  small
+                  variant={inCart ? 'ghost' : 'tonal'}
+                  icon={inCart ? 'checkmark' : 'add'}
+                  label={inCart ? t('In cart') : t('Add')}
+                  a11yLabel={`${inCart ? t('In cart') : t('Add to cart')}: ${t(a.name)}`}
+                  a11yHint={inCart ? t('Removes {name} from the cart', { name: t(a.name) }) : undefined}
+                  onPress={() => toggle(a.id)}
+                  style={{ alignSelf: 'flex-start', marginTop: space.sm, minHeight: 40, ...(inCart ? { marginLeft: -space.md } : null) }}
+                />
               </View>
-              <Txt v="h3">{fmtMoney(a.price)}</Txt>
             </View>
-            <Button
-              small
-              variant={inCart ? 'secondary' : 'primary'}
-              icon={inCart ? 'checkmark' : 'add'}
-              label={inCart ? t('In cart') : t('Add to cart')}
-              a11yLabel={`${inCart ? t('In cart') : t('Add to cart')}: ${t(a.name)}`}
-              a11yHint={inCart ? t('Removes {name} from the cart', { name: t(a.name) }) : undefined}
-              onPress={() => toggle(a.id)}
-              style={{ marginTop: space.md }}
-            />
-          </Card>
-        );
-      })}
+          );
+        })}
+      </ListCard>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  item: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start', padding: space.lg },
+  tile: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+});

@@ -98,7 +98,7 @@ export default function ChangePlan() {
           totalLabel={when === 'now' ? t('Charged to {card}', { card: card ? `•••• ${card.last4}` : t('card') }) : t('Due today')}
         />
         {when === 'now' && charge < credit ? (
-          <Notice tone="ok" icon="arrow-down-circle-outline" text={t('Moving to a smaller plan adds the difference to your balance.')} />
+          <Notice tone="success" icon="arrow-down-circle-outline" text={t('Moving to a smaller plan adds the difference to your balance.')} />
         ) : null}
         <Button label={t('Confirm change')} loading={busy} onPress={confirm} />
       </Sheet>

@@ -8,7 +8,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "nimbusapp",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#121433",
+    "backgroundColor": "#0B0D12",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "dev.muzz56.nimbus",
@@ -20,7 +20,7 @@
     "android": {
       "package": "dev.muzz56.nimbus",
       "adaptiveIcon": {
-        "backgroundColor": "#20245A",
+        "backgroundColor": "#0B0D12",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -32,8 +32,8 @@
       "bundler": "metro",
       "name": "Nimbus · Self-care demo",
       "shortName": "Nimbus",
-      "themeColor": "#121433",
-      "backgroundColor": "#121433",
+      "themeColor": "#0B0D12",
+      "backgroundColor": "#0B0D12",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -41,7 +41,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#121433",
+          "backgroundColor": "#0B0D12",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 96
         }

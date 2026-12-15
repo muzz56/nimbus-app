@@ -1,21 +1,171 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps } from 'react';
+import {
+  ArrowDown,
+  ArrowLeftRight,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpDown,
+  BatteryFull,
+  Bell,
+  CalendarDays,
+  Camera,
+  ChartPie,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Circle,
+  CircleAlert,
+  CircleArrowDown,
+  CircleCheck,
+  CircleUserRound,
+  Clock,
+  Cloud,
+  CloudDownload,
+  Coffee,
+  Copy,
+  CreditCard,
+  Download,
+  Fingerprint,
+  Settings,
+  Gauge,
+  LayoutGrid,
+  Gift,
+  Globe,
+  Headset,
+  Info,
+  KeyRound,
+  Leaf,
+  Lightbulb,
+  LifeBuoy,
+  Lock,
+  LogOut,
+  type LucideIcon,
+  Mail,
+  MessageSquareMore,
+  MessagesSquare,
+  Microchip,
+  PackageCheck,
+  Phone,
+  Plane,
+  Plus,
+  QrCode,
+  RefreshCw,
+  Repeat,
+  ScanBarcode,
+  ScanFace,
+  Share,
+  ShoppingBag,
+  Signal,
+  SlidersHorizontal,
+  Smartphone,
+  Sparkle,
+  Star,
+  Tag,
+  Ticket,
+  Trash2,
+  Undo2,
+  User,
+  Users,
+  Wallet,
+  Wifi,
+  X,
+  Zap,
+} from 'lucide-react-native';
+
+import { Platform } from 'react-native';
 
 import { type Palette, useColors } from '@/theme';
 
-export type IconName = ComponentProps<typeof Ionicons>['name'];
+/** Hide from assistive tech without leaking native-only props onto web DOM nodes. */
+const HIDDEN = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true, importantForAccessibility: 'no' as const };
+
+/** One icon family (Lucide), keyed by the names screens use. "-outline" suffixes are ignored. */
+const ICONS: Record<string, LucideIcon> = {
+  add: Plus,
+  airplane: Plane,
+  'alert-circle': CircleAlert,
+  'arrow-down': ArrowDown,
+  'arrow-down-circle': CircleArrowDown,
+  'arrow-forward': ArrowRight,
+  'arrow-up': ArrowUp,
+  'bag-add': ShoppingBag,
+  'bag-check': PackageCheck,
+  barcode: ScanBarcode,
+  'battery-full': BatteryFull,
+  bell: Bell,
+  bulb: Lightbulb,
+  cafe: Coffee,
+  calendar: CalendarDays,
+  call: Phone,
+  camera: Camera,
+  card: CreditCard,
+  cellular: Signal,
+  'chatbox-ellipses': MessageSquareMore,
+  chatbubbles: MessagesSquare,
+  checkmark: Check,
+  'checkmark-circle': CircleCheck,
+  'chevron-back': ChevronLeft,
+  'chevron-forward': ChevronRight,
+  close: X,
+  cloud: Cloud,
+  'cloud-download': CloudDownload,
+  copy: Copy,
+  download: Download,
+  'finger-print': Fingerprint,
+  settings: Settings,
+  flash: Zap,
+  gift: Gift,
+  globe: Globe,
+  grid: LayoutGrid,
+  'hardware-chip': Microchip,
+  headset: Headset,
+  'help-buoy': LifeBuoy,
+  'information-circle': Info,
+  key: KeyRound,
+  leaf: Leaf,
+  'lock-closed': Lock,
+  'log-out': LogOut,
+  mail: Mail,
+  notifications: Bell,
+  options: SlidersHorizontal,
+  people: Users,
+  'person-circle': CircleUserRound,
+  person: User,
+  'phone-portrait': Smartphone,
+  'pie-chart': ChartPie,
+  pricetag: Tag,
+  'qr-code': QrCode,
+  refresh: RefreshCw,
+  repeat: Repeat,
+  scan: ScanFace,
+  share: Share,
+  sparkle: Sparkle,
+  speedometer: Gauge,
+  star: Star,
+  'swap-horizontal': ArrowLeftRight,
+  'swap-vertical': ArrowUpDown,
+  ticket: Ticket,
+  time: Clock,
+  trash: Trash2,
+  undo: Undo2,
+  wallet: Wallet,
+  wifi: Wifi,
+};
+
+export type IconName = keyof typeof ICONS;
 
 /** Decorative by default: the control around it carries the label. */
-export function Icon({ name, size = 22, c = 'ink' }: { name: string; size?: number; c?: keyof Palette }) {
+export function Icon({ name, size = 20, c = 'ink', stroke = 1.75 }: { name: string; size?: number; c?: keyof Palette; stroke?: number }) {
   const colors = useColors();
+  const key = name.replace(/-outline$/, '');
+  const Glyph = ICONS[key] ?? Circle;
+  if (__DEV__ && !ICONS[key]) console.warn(`Icon "${name}" has no Lucide mapping`);
   return (
-    <Ionicons
-      name={name as IconName}
+    <Glyph
       size={size}
       color={colors[c]}
-      accessibilityElementsHidden
-      importantForAccessibility="no"
-      aria-hidden
+      strokeWidth={stroke}
+      absoluteStrokeWidth={false}
+      {...HIDDEN}
     />
   );
 }

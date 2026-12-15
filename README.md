@@ -16,7 +16,28 @@ Fictional brand and data. Built with AI-assisted engineering (Claude Code).
 
 | Subscription | Payment | Rewards | Account | Shop add-ons |
 | --- | --- | --- | --- | --- |
-| ![Subscription tab with usage rings](docs/screenshots/06-subscription.png) | ![Payment tab](docs/screenshots/07-payment.png) | ![Rewards tab](docs/screenshots/08-rewards.png) | ![Account tab](docs/screenshots/09-account.png) | ![Shop add-ons](docs/screenshots/10-shop.png) |
+| ![Plan tab with balance and usage](docs/screenshots/06-subscription.png) | ![Payment tab](docs/screenshots/07-payment.png) | ![Rewards tab](docs/screenshots/08-rewards.png) | ![Account tab](docs/screenshots/09-account.png) | ![Shop add-ons](docs/screenshots/10-shop.png) |
+
+| Plan (light) | Payment (light) | Tablet |
+| --- | --- | --- |
+| ![Plan tab in the light theme](docs/screenshots/12-light-subscription.png) | ![Payment tab in the light theme](docs/screenshots/13-light-payment.png) | ![Plan picker at tablet width](docs/screenshots/15-tablet.png) |
+
+## Design
+
+Nimbus has its own brand: **Sunbreak** (`#FFC42E`) as the one brand colour, cool **Storm** slate neutrals, and semantic colours tuned for AA contrast in both themes. Dark and light are designed separately rather than inverted. Headings use **Schibsted Grotesk** with tight tracking, body text uses **Instrument Sans** with tabular figures for money and data, and icons are **Lucide** at a 1.75 stroke. The logo is a geometric "signal cloud": a cloud cut into four signal bars. All tokens live in one place (`src/theme/tokens.ts`).
+
+Every screen has its states designed: loading skeletons, empty states, inline errors, success, disabled and offline. Every list action can be undone from a toast. Motion runs 120–250 ms and respects Reduce Motion. Each screen has one primary action, and every touch target is at least 44 pt.
+
+![Nimbus brand sheet: colours, type, logo and components](docs/brand-sheet.png)
+
+### Before and after the redesign
+
+| | Welcome | Plan | Payment | Rewards | Shop |
+| --- | --- | --- | --- | --- | --- |
+| Before | ![Welcome, before](docs/screenshots/before/01-welcome.png) | ![Plan tab, before](docs/screenshots/before/06-subscription.png) | ![Payment, before](docs/screenshots/before/07-payment.png) | ![Rewards, before](docs/screenshots/before/08-rewards.png) | ![Shop, before](docs/screenshots/before/10-shop.png) |
+| After | ![Welcome, after](docs/screenshots/01-welcome.png) | ![Plan tab, after](docs/screenshots/06-subscription.png) | ![Payment, after](docs/screenshots/07-payment.png) | ![Rewards, after](docs/screenshots/08-rewards.png) | ![Shop, after](docs/screenshots/10-shop.png) |
+
+The full before set is in `docs/screenshots/before/`.
 
 ## What's in it
 
@@ -33,7 +54,7 @@ Fictional brand and data. Built with AI-assisted engineering (Claude Code).
 
 **Self-care tabs**
 
-- **Subscription:** animated usage rings, renewal date, manage subscription (auto-renew, auto-pay), change plan with an order summary, shop add-ons with filters, a cart and checkout, and promo codes
+- **Plan:** balance, a data ring and usage meters, renewal date, manage subscription (auto-renew, auto-pay), change plan with an order summary, shop add-ons with filters, a cart and checkout, and promo codes
 - **Payment:** add funds by card or voucher (each with an order summary), upcoming payment details, payment history, update card, validate a promo code
 - **Rewards:** points balance, tier progress, and rewards to redeem
 - **Account:** profile, change SIM or buy an eSIM, biometrics and notifications toggles, English/French, dark/light/system appearance, app version, log out, and **Reset demo**
@@ -43,11 +64,11 @@ Fictional brand and data. Built with AI-assisted engineering (Claude Code).
 
 - **Expo SDK 58** with **Expo Router** (file-based routes in `src/app`) and **TypeScript**
 - **React Native 0.88** and **react-native-web** for the browser build
-- **Reanimated 4** for the carousel, usage rings, sheets and the activation celebration (which respects Reduce Motion)
+- **Reanimated 4** for the carousel, data ring, sheets and the activation celebration (which respects Reduce Motion)
 - **Gesture Handler** for the swipeable carousel
 - **Zustand** with `persist` and **AsyncStorage**, so the demo state survives reloads
 - **expo-haptics**, **expo-local-authentication**, **expo-camera** and **expo-clipboard**, each with a web fallback
-- **react-native-svg** for the logo and rings; **Bricolage Grotesque** via `@expo-google-fonts`
+- **react-native-svg** for the logo and data ring; **Schibsted Grotesk** and **Instrument Sans** via `@expo-google-fonts`; **Lucide** icons (`lucide-react-native`)
 - A small i18n layer, with English and French (`src/i18n`)
 
 Every native API has a web fallback: haptics do nothing on the web, the biometric prompt is simulated, the SIM scanner becomes a text field (`SimScanner.web.tsx`), and the phone frame exists only on the web (`DeviceFrame.web.tsx`). Sheets and toasts render through a small portal so they stay inside the phone frame.

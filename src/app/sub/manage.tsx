@@ -96,7 +96,7 @@ export default function ManageSubscription() {
       </Section>
       {!settings.autoRenew ? (
         <Notice
-          tone="warm"
+          tone="warning"
           text={t('With auto-renew off, your service pauses on {date} until you renew.', { date: fmtDate(renewalDate, lang) })}
         />
       ) : null}
