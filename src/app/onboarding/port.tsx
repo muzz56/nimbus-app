@@ -7,10 +7,12 @@ import { Txt } from '@/components/Txt';
 import { Button, Card, Checkbox, Choice, Field, Notice, Section } from '@/components/ui';
 import { CARRIERS, LANDLINE_PROVIDERS } from '@/data/catalog';
 import { useT } from '@/i18n';
-import { ApiError, checkPortEligibility } from '@/lib/api';
+import { getSource, useDataSource } from '@/data';
+import { holdPortPin } from '@/data/session';
 import { advance, TOTAL_STEPS } from '@/lib/flow';
 import { fmtPhone, onlyDigits } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
+import { toSourceError } from '@/lib/useAction';
 import { phoneError } from '@/lib/validate';
 import { useApp } from '@/store/app';
 import { space, useColors } from '@/theme';
@@ -27,6 +29,9 @@ export default function Port() {
   const kind: Kind = rawKind === 'landline' ? 'landline' : 'mobile';
   const set = useApp((s) => s.set);
   const user = useApp((s) => s.user);
+  // The API needs a PIN for every transfer, so live mode asks for one on landlines too.
+  const live = useDataSource((s) => s.kind === 'api');
+  const needsPin = kind === 'mobile' || live;
 
   const [sub, setSub] = useState(0);
   const [number, setNumber] = useState('');
@@ -65,19 +70,20 @@ export default function Port() {
     setNumErr(null);
     setChecking(true);
     try {
-      await checkPortEligibility(number);
+      const source = await getSource();
+      await source.checkPortEligibility(number, kind);
       haptic.success();
       nextSub();
     } catch (err) {
       haptic.error();
-      setNumErr(err instanceof ApiError ? t(err.message) : t('Something went wrong'));
+      setNumErr(t(toSourceError(err).message));
     } finally {
       setChecking(false);
     }
   };
 
   const accountErr = onlyDigits(account).length < 6 ? t('Account numbers have at least 6 digits') : null;
-  const pinErr = kind === 'mobile' && !/^\d{4,6}$/.test(pin) ? t('Transfer PINs have 4 to 6 digits') : null;
+  const pinErr = needsPin && !/^\d{4,6}$/.test(pin) ? t('Transfer PINs have 4 to 6 digits') : null;
   const holderErr = holder.trim().length < 2 ? t('Enter the name on the account') : null;
   const addrErr = {
     street: street.trim().length < 4 ? t('Enter the street address') : null,
@@ -96,7 +102,11 @@ export default function Port() {
       return nextSub();
     }
     if (!authorised) return fail();
-    set({ number: { mode: 'port', kind, value: onlyDigits(number), provider: provider ?? '', account: onlyDigits(account) } });
+    // The PIN stays in memory until the transfer is submitted; it is never saved.
+    if (pin) holdPortPin(pin);
+    set({
+      number: { mode: 'port', kind, value: onlyDigits(number), provider: provider ?? '', account: onlyDigits(account), holder: holder.trim() },
+    });
     advance('/onboarding/payment');
   };
 
@@ -156,15 +166,15 @@ export default function Port() {
             hint={t('It’s on your bill or in their app.')}
             error={touched ? accountErr : null}
           />
-          {kind === 'mobile' ? (
+          {needsPin ? (
             <Field
-              label={t('Transfer PIN')}
+              label={kind === 'mobile' ? t('Transfer PIN') : t('Account PIN')}
               value={pin}
               onChangeText={(s) => setPin(onlyDigits(s).slice(0, 6))}
               keyboardType="number-pad"
               secureTextEntry
               placeholder="••••"
-              hint={t('Ask your current provider for a number transfer PIN.')}
+              hint={kind === 'mobile' ? t('Ask your current provider for a number transfer PIN.') : t('Your home phone provider can give you one: 4 to 6 digits.')}
               error={touched ? pinErr : null}
             />
           ) : null}

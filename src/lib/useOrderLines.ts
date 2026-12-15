@@ -6,6 +6,9 @@ export function useOrderLines() {
   const t = useT();
   const plan = usePlan();
   const sim = useApp((s) => s.sim);
+  const quoteLines = useApp((s) => s.quote?.lines);
+  // Live API: show exactly what the server will charge, tax included.
+  if (quoteLines) return quoteLines;
   return [
     { label: t('{plan} plan, first 30 days', { plan: plan?.name ?? '' }), amount: plan?.price ?? 0 },
     {

@@ -10,6 +10,7 @@ import { GUTTER, radius, space, useColors } from '@/theme';
 import { useOnline } from '@/lib/online';
 
 import { Icon } from './Icon';
+import { SourceBadge } from './SourceBadge';
 import { Txt } from './Txt';
 import { Notice } from './ui';
 
@@ -80,9 +81,13 @@ export function Screen({ title, subtitle, back, step, footer, children, tab, hea
             <View style={{ flex: 1 }} />
           )}
           {headerRight}
+          <SourceBadge />
         </View>
       ) : (
-        <View style={{ height: insets.top + space.lg }} />
+        // No back button or progress: a slim row that only carries the data-source badge.
+        <View style={[styles.slim, { paddingTop: insets.top + space.sm }]}>
+          <SourceBadge />
+        </View>
       )}
       <ScrollView
         style={{ flex: 1 }}
@@ -116,6 +121,7 @@ function OfflineBanner() {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingHorizontal: GUTTER, paddingBottom: space.sm, minHeight: 56 },
+  slim: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: GUTTER, paddingBottom: space.xs },
   back: { width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   progress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md },
   segments: { flex: 1, flexDirection: 'row', gap: 4 },

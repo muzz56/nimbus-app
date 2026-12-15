@@ -57,5 +57,5 @@ export function iccidError(raw: string): string | null {
   return null;
 }
 
-export const SAMPLE_ICCID = '8901260123456789012';
+export const SAMPLE_ICCID = '8901260123456789011';
 export const TEST_CARD = '4242 4242 4242 4242';

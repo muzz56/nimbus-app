@@ -9,6 +9,8 @@ import { Sheet } from '@/components/Sheet';
 import { toast } from '@/components/Toast';
 import { Txt } from '@/components/Txt';
 import { Button, Card, ListCard, Row, Section, Segmented, ToggleRow } from '@/components/ui';
+import { getSource, repickSource, useDataSource } from '@/data';
+import { resetJourney, signOutEverywhere } from '@/data/session';
 import { useT } from '@/i18n';
 import { getBiometricSupport } from '@/lib/biometrics';
 import { fmtPhone } from '@/lib/format';
@@ -18,8 +20,12 @@ import { space, useColors } from '@/theme';
 export default function Account() {
   const t = useT();
   const c = useColors();
-  const { user, number, sim, iccid, settings, setSettings, signOut, resetDemo } = useApp();
-  const [confirm, setConfirm] = useState<'logout' | 'reset' | null>(null);
+  const { user, number, sim, iccid, settings, setSettings, resetDemo, sessionSource } = useApp();
+  const live = sessionSource === 'api';
+  const sourceKind = useDataSource((s) => s.kind);
+  const [confirm, setConfirm] = useState<'logout' | 'reset' | 'source' | null>(null);
+  const [busy, setBusy] = useState(false);
+  const wantsMock = settings.dataSource === 'mock';
   const { prompt, element } = useBiometricPrompt();
   const initials = (user?.name ?? 'N')
     .split(' ')
@@ -126,6 +132,25 @@ export default function Account() {
         </Card>
       </Section>
 
+      <Section title={t('Demo data')}>
+        <Card>
+          <Txt v="small" c="muted" style={{ marginBottom: space.md }}>
+            {sourceKind === 'api'
+              ? t('You’re on the live Nimbus API, shared with the Activate web demo. Accounts and orders are fictional.')
+              : t('You’re on the offline demo. Everything runs on this device.')}
+          </Txt>
+          <Segmented
+            label={t('Data source')}
+            value={wantsMock ? 'mock' : 'auto'}
+            onChange={() => setConfirm('source')}
+            options={[
+              { value: 'auto', label: t('Live API') },
+              { value: 'mock', label: t('Offline demo') },
+            ]}
+          />
+        </Card>
+      </Section>
+
       <Section title={t('More')}>
         <ListCard>
           <Row icon="people-outline" title={t('Refer a friend')} onPress={() => router.push('/help/referrals')} />
@@ -148,26 +173,69 @@ export default function Account() {
       </Section>
 
       <Sheet open={confirm === 'logout'} onClose={() => setConfirm(null)} title={t('Log out?')}>
-        <Txt c="muted">{t('You can sign back in with any email and password. Your demo account stays on this device.')}</Txt>
+        <Txt c="muted">
+          {live
+            ? t('Sign back in any time with a code sent to {email}.', { email: user?.email ?? '' })
+            : t('Sign back in with any email. Your demo account stays on this device.')}
+        </Txt>
         <Button
           label={t('Log out')}
-          onPress={() => {
+          loading={busy}
+          onPress={async () => {
+            setBusy(true);
+            await signOutEverywhere();
+            setBusy(false);
             setConfirm(null);
             router.replace({ pathname: '/onboarding/auth', params: { mode: 'signin' } });
-            setTimeout(signOut, 50);
           }}
         />
         <Button variant="secondary" label={t('Cancel')} onPress={() => setConfirm(null)} />
       </Sheet>
       <Sheet open={confirm === 'reset'} onClose={() => setConfirm(null)} title={t('Reset the demo?')}>
-        <Txt c="muted">{t('This clears your account, plan, payments and settings on this device.')}</Txt>
+        <Txt c="muted">
+          {live
+            ? t('This clears this device and signs you out. Seeded demo accounts, like Alex and Sam, also go back to how they started on the API.')
+            : t('This clears your account, plan, payments and settings on this device.')}
+        </Txt>
         <Button
           variant="danger"
           label={t('Reset demo')}
-          onPress={() => {
+          loading={busy}
+          onPress={async () => {
+            setBusy(true);
+            const source = await getSource();
+            await source.resetDemo();
+            await signOutEverywhere();
+            setBusy(false);
             setConfirm(null);
             router.replace('/welcome');
             setTimeout(resetDemo, 50);
+          }}
+        />
+        <Button variant="secondary" label={t('Cancel')} onPress={() => setConfirm(null)} />
+      </Sheet>
+      <Sheet
+        open={confirm === 'source'}
+        onClose={() => setConfirm(null)}
+        title={wantsMock ? t('Switch to the live API?') : t('Switch to the offline demo?')}>
+        <Txt c="muted">
+          {wantsMock
+            ? t('The app will use the Nimbus API when it can reach it. You’ll be signed out and start again from the welcome screen.')
+            : t('The app will use on-device data only, even when the API is reachable. You’ll be signed out and start again from the welcome screen.')}
+        </Txt>
+        <Button
+          label={wantsMock ? t('Use the live API') : t('Use the offline demo')}
+          loading={busy}
+          onPress={async () => {
+            setBusy(true);
+            await signOutEverywhere();
+            resetJourney();
+            resetDemo();
+            setSettings({ dataSource: wantsMock ? 'auto' : 'mock' });
+            await repickSource();
+            setBusy(false);
+            setConfirm(null);
+            router.replace('/welcome');
           }}
         />
         <Button variant="secondary" label={t('Cancel')} onPress={() => setConfirm(null)} />

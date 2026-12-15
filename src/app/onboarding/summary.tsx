@@ -14,7 +14,8 @@ import { space, useColors } from '@/theme';
 export default function Summary() {
   const t = useT();
   const c = useColors();
-  const { orderId, sim, number, user, set } = useApp();
+  const { orderId, order, sim, number, user, set } = useApp();
+  const orderNumber = order?.number ?? orderId ?? '';
   const lines = useOrderLines();
 
   const next = () => {
@@ -27,8 +28,8 @@ export default function Summary() {
       requireSignIn
       footer={
         <Button
-          label={sim === 'esim' ? t('Install my eSIM') : sim === 'physical' ? t('My SIM has arrived') : t('Activate my SIM')}
-          icon={sim === 'esim' ? 'download-outline' : 'flash-outline'}
+          label={sim === 'esim' ? t('Install my eSIM') : sim === 'physical' ? t('Track my SIM') : t('Activate my SIM')}
+          icon={sim === 'esim' ? 'download-outline' : sim === 'physical' ? 'truck' : 'flash-outline'}
           onPress={next}
         />
       }>
@@ -52,8 +53,8 @@ export default function Summary() {
         <Txt c="muted" center>
           {t('Thanks, {name}. A receipt is on its way to {email}.', { name: user?.name.split(' ')[0] ?? '', email: user?.email ?? '' })}
         </Txt>
-        <Txt v="num" c="accent" accessibilityLabel={t('Order number {id}', { id: orderId ?? '' })}>
-          {orderId}
+        <Txt v="num" c="brandText" accessibilityLabel={t('Order number {id}', { id: orderNumber })}>
+          {orderNumber}
         </Txt>
       </View>
       <OrderSummary lines={lines} totalLabel={t('Paid')} />
@@ -93,7 +94,7 @@ export default function Summary() {
         <Notice text={t('Transfer of {n} starts once your SIM is active.', { n: fmtPhone(number.value) })} />
       ) : null}
       {sim === 'physical' ? (
-        <Notice tone="brand" icon="bulb-outline" text={t('Demo: tap “My SIM has arrived” to skip the shipping wait.')} />
+        <Notice tone="brand" icon="bulb-outline" text={t('Demo: shipping is sped up, so your SIM “arrives” in under a minute.')} />
       ) : null}
     </Screen>
   );

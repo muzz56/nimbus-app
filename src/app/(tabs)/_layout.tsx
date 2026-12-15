@@ -1,7 +1,10 @@
 import { Redirect, Tabs } from 'expo-router';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { toast } from '@/components/Toast';
+import { refreshAccount, useSync } from '@/data/session';
 import { useT } from '@/i18n';
 import { useApp } from '@/store/app';
 import { fonts, useColors } from '@/theme';
@@ -18,6 +21,14 @@ export default function TabLayout() {
   const t = useT();
   const c = useColors();
   const { activated, signedIn } = useApp();
+  const syncError = useSync((s) => s.error);
+  // Live sessions: pull fresh usage, balance and payments whenever the tabs open.
+  useEffect(() => {
+    refreshAccount();
+  }, []);
+  useEffect(() => {
+    if (syncError?.kind === 'signed_out') toast(t(syncError.message));
+  }, [syncError, t]);
   if (!activated || !signedIn) return <Redirect href="/" />;
   return (
     <Tabs

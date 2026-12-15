@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@apollo/client": "^3.14.1",
     "@expo-google-fonts/instrument-sans": "^0.4.2",
     "@expo-google-fonts/schibsted-grotesk": "^0.4.2",
     "@expo/ui": "~58.1.2",
@@ -11,6 +12,7 @@
     "expo-camera": "~58.0.15",
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.9",
     "expo-device": "~58.0.5",
     "expo-font": "~58.0.12",
     "expo-glass-effect": "~58.0.6",
@@ -19,11 +21,14 @@
     "expo-linking": "~58.0.17",
     "expo-local-authentication": "~58.0.3",
     "expo-router": "~58.1.0",
+    "expo-secure-store": "~58.0.4",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.6",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
+    "graphql": "^16.15.0",
+    "graphql-sse": "^2.6.4",
     "lucide-react-native": "^1.92.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -38,6 +43,8 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@graphql-codegen/cli": "^8.0.0",
+    "@graphql-codegen/client-preset": "^7.0.1",
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
@@ -51,7 +58,8 @@
     "build:web": "bash scripts/build-web.sh",
     "deploy": "bash scripts/deploy.sh",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "codegen": "graphql-codegen --config codegen.ts"
   },
   "private": true,
   "description": "Nimbus: a React Native (Expo) self-care app for a fictional prepaid carrier."

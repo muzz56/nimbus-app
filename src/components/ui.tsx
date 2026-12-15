@@ -12,6 +12,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { refreshAccount, useSync } from '@/data/session';
 import { useT } from '@/i18n';
 import { fmtMoney } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
@@ -455,6 +456,34 @@ export function Notice({ text, tone = 'info', icon, title }: { text: string; ton
           {text}
         </Txt>
       </View>
+    </View>
+  );
+}
+
+/**
+ * A failed data-source call: what happened, in plain words, plus a retry when trying
+ * again can help. Pass `onRetry` only when the footer button isn't already the retry.
+ */
+export function ErrorNotice({ error, onRetry, busy }: { error: { message: string; retryable?: boolean } | null; onRetry?: () => void; busy?: boolean }) {
+  const t = useT();
+  if (!error) return null;
+  return (
+    <View style={{ gap: space.sm }}>
+      <Notice tone="danger" icon="alert-circle" text={t(error.message)} />
+      {onRetry && error.retryable ? <Button small variant="secondary" icon="refresh" label={t('Try again')} loading={busy} onPress={onRetry} /> : null}
+    </View>
+  );
+}
+
+/** Shown on the self-care tabs when refreshing account data from the API fails. */
+export function SyncNotice() {
+  const t = useT();
+  const { status, error } = useSync();
+  if (status !== 'error' || !error || error.kind === 'signed_out') return null;
+  return (
+    <View style={{ gap: space.sm }}>
+      <Notice tone="warning" title={t('Showing your last saved details')} text={t(error.message)} />
+      <Button small variant="secondary" icon="refresh" label={t('Refresh')} onPress={refreshAccount} />
     </View>
   );
 }

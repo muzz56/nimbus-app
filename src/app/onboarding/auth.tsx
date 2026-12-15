@@ -1,42 +1,61 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
-import { Button, Field, Notice, Segmented } from '@/components/ui';
+import { Txt } from '@/components/Txt';
+import { Button, Checkbox, Chip, Field, Notice, Segmented } from '@/components/ui';
+import { getSource, SourceError, useDataSource } from '@/data';
+import { holdSignInCode } from '@/data/session';
 import { useT } from '@/i18n';
-import { signIn } from '@/lib/api';
 import { TOTAL_STEPS } from '@/lib/flow';
 import { haptic } from '@/lib/haptics';
 import { isEmail } from '@/lib/validate';
 import { useApp } from '@/store/app';
+import { space } from '@/theme';
+
+/** Seeded customers on the live API (see the DemoUsers query). */
+const DEMO_ACCOUNTS = [
+  { email: 'alex@nimbus.example', label: 'Alex · active line' },
+  { email: 'sam@nimbus.example', label: 'Sam · payment due' },
+];
 
 export default function Auth() {
   const t = useT();
   const params = useLocalSearchParams<{ mode?: string }>();
-  const set = useApp((s) => s.set);
+  const { set, user, smsConsent } = useApp();
+  const live = useDataSource((s) => s.kind === 'api');
   const [mode, setMode] = useState<'create' | 'signin'>(params.mode === 'signin' ? 'signin' : 'create');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [show, setShow] = useState(false);
+  const [name, setName] = useState(user?.name ?? '');
+  const [email, setEmail] = useState(user?.email ?? '');
+  const [texts, setTexts] = useState(smsConsent);
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const errors = {
     name: mode === 'create' && name.trim().length < 2 ? t('Enter your name') : null,
     email: !isEmail(email) ? t('Enter a valid email') : null,
-    password: password.length < 8 ? t('Use at least 8 characters') : null,
   };
-  const valid = !errors.name && !errors.email && !errors.password;
+  const valid = !errors.name && !errors.email;
 
   const submit = async () => {
     setTouched(true);
+    setError(null);
     if (!valid) return haptic.error();
     setBusy(true);
-    const res = await signIn(email);
-    setBusy(false);
-    set({ user: { name: mode === 'create' ? name.trim() : res.name, email: email.trim() } });
-    router.push('/onboarding/otp');
+    try {
+      const source = await getSource();
+      const res = await source.requestSignInCode(email);
+      holdSignInCode(res.demoCode);
+      set({ user: { name: mode === 'create' ? name.trim() : '', email: email.trim() }, smsConsent: texts });
+      router.push({ pathname: '/onboarding/otp', params: { mode } });
+    } catch (e) {
+      haptic.error();
+      setError(e instanceof SourceError ? t(e.message) : t('Something went wrong. Try again.'));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -44,14 +63,15 @@ export default function Auth() {
       back={() => router.replace('/welcome')}
       step={{ n: 1, of: TOTAL_STEPS }}
       title={mode === 'create' ? t('Create your account') : t('Welcome back')}
-      subtitle={mode === 'create' ? t('It takes about a minute.') : t('Sign in to manage your plan.')}
-      footer={<Button label={mode === 'create' ? t('Create account') : t('Sign in')} loading={busy} onPress={submit} />}>
+      subtitle={mode === 'create' ? t('It takes about a minute. No password needed.') : t('We’ll email you a code to sign in.')}
+      footer={<Button label={t('Email me a code')} icon="mail-outline" loading={busy} onPress={submit} />}>
       <Segmented
         label={t('Account')}
         value={mode}
         onChange={(m) => {
           setMode(m);
           setTouched(false);
+          setError(null);
         }}
         options={[
           { value: 'create', label: t('Create account') },
@@ -72,35 +92,41 @@ export default function Auth() {
       <Field
         label={t('Email')}
         value={email}
-        onChangeText={setEmail}
+        onChangeText={(v) => {
+          setEmail(v);
+          setError(null);
+        }}
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
         textContentType="emailAddress"
         placeholder="alex@example.com"
         error={touched ? errors.email : null}
-      />
-      <Field
-        label={t('Password')}
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry={!show}
-        autoComplete={mode === 'create' ? 'new-password' : 'current-password'}
-        textContentType={mode === 'create' ? 'newPassword' : 'password'}
-        placeholder="••••••••"
-        error={touched ? errors.password : null}
         onSubmitEditing={submit}
-        right={
-          <Button
-            small
-            variant="ghost"
-            label={show ? t('Hide') : t('Show')}
-            onPress={() => setShow(!show)}
-            a11yHint={t('Shows or hides the password')}
-          />
+      />
+      {mode === 'create' ? (
+        <Checkbox checked={texts} onChange={setTexts} label={t('Text me account alerts, like a low balance before renewal. Optional.')} />
+      ) : null}
+      {mode === 'signin' && live ? (
+        <View style={{ gap: space.sm }}>
+          <Txt v="label" c="muted">
+            {t('Try a demo account')}
+          </Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            {DEMO_ACCOUNTS.map((a) => (
+              <Chip key={a.email} label={t(a.label)} selected={email.trim() === a.email} onPress={() => setEmail(a.email)} />
+            ))}
+          </View>
+        </View>
+      ) : null}
+      {error ? <Notice tone="danger" icon="alert-circle" text={error} /> : null}
+      <Notice
+        text={
+          live
+            ? t('Demo: codes are shown on the next screen instead of emailed. Any new email creates a fictional account.')
+            : t('Demo: any email works. Nothing leaves your device.')
         }
       />
-      <Notice text={t('Demo: any email and any 8+ character password work. Nothing leaves your device.')} />
     </Screen>
   );
 }

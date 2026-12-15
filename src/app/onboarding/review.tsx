@@ -4,12 +4,14 @@ import { View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
-import { Button, Card, Checkbox, Notice, OrderSummary } from '@/components/ui';
+import { Button, Card, Checkbox, ErrorNotice, OrderSummary } from '@/components/ui';
+import { getSource, useDataSource } from '@/data';
+import { ensureQuote, newIdempotencyKey } from '@/data/session';
 import { useT } from '@/i18n';
-import { ApiError, chargeCard, placeOrder } from '@/lib/api';
 import { TOTAL_STEPS } from '@/lib/flow';
 import { fmtPhone } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
+import { useAction } from '@/lib/useAction';
 import { useOrderLines } from '@/lib/useOrderLines';
 import { usePlan, useApp } from '@/store/app';
 import { space } from '@/theme';
@@ -19,29 +21,31 @@ export default function Review() {
   const plan = usePlan();
   const { sim, iccid, number, card, shipping, user, set } = useApp();
   const lines = useOrderLines();
+  const live = useDataSource((s) => s.kind === 'api');
   const [agree, setAgree] = useState(false);
   const [touched, setTouched] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
 
-  const total = lines.reduce((s, l) => s + l.amount, 0);
-  const place = async () => {
+  const place = () => {
     setTouched(true);
     if (!agree) return haptic.error();
-    setError(null);
-    setBusy(true);
-    try {
-      await chargeCard(card?.last4 ?? '', total);
-      const { orderId } = await placeOrder();
-      haptic.success();
-      set({ orderId, resumeRoute: '/onboarding/summary' });
-      router.replace('/onboarding/summary');
-    } catch (e) {
-      haptic.error();
-      setError(e instanceof ApiError ? t(e.message) : t('Something went wrong'));
-    } finally {
-      setBusy(false);
-    }
+    run(async () => {
+      // One key per order attempt, saved before the call: a retry after a lost response
+      // reuses it, so the API returns the same order instead of charging twice.
+      const key = useApp.getState().submitKey ?? newIdempotencyKey();
+      set({ submitKey: key });
+      try {
+        const source = await getSource();
+        const order = await source.submitActivation((await ensureQuote()).id, key);
+        haptic.success();
+        set({ order, orderId: order.id, submitKey: null, resumeRoute: '/onboarding/summary' });
+        router.replace('/onboarding/summary');
+      } catch (e) {
+        // A declined card ends this attempt; the next one (with another card) gets a new key.
+        if ((e as { kind?: string }).kind === 'declined') set({ submitKey: null });
+        throw e;
+      }
+    });
   };
 
   const simText =
@@ -53,7 +57,9 @@ export default function Review() {
   const numText = !number
     ? ''
     : number.mode === 'new'
-      ? t('New number {n}', { n: fmtPhone(number.value) })
+      ? live
+        ? t('New number, assigned when your line activates')
+        : t('New number {n}', { n: fmtPhone(number.value) })
       : t('Transfer {n} from {p}', { n: fmtPhone(number.value), p: number.provider });
 
   return (
@@ -61,7 +67,7 @@ export default function Review() {
       back
       step={{ n: 8, of: TOTAL_STEPS }}
       title={t('Review your order')}
-      footer={<Button label={t('Place order')} icon="lock-closed" loading={busy} onPress={place} />}>
+      footer={<Button label={error?.retryable ? t('Try again') : t('Place order')} icon={error?.retryable ? 'refresh' : 'lock-closed'} loading={busy} onPress={place} />}>
       <Card>
         <ReviewRow label={t('Account')} value={`${user?.name}\n${user?.email}`} />
         <ReviewRow
@@ -88,7 +94,10 @@ export default function Review() {
           {t('Please accept the terms to place your order')}
         </Txt>
       ) : null}
-      {error ? <Notice tone="danger" icon="alert-circle" text={error} /> : null}
+      <ErrorNotice error={error} />
+      {error?.kind === 'declined' ? (
+        <Button variant="secondary" icon="card-outline" label={t('Use another card')} onPress={() => router.push('/onboarding/payment')} />
+      ) : null}
     </Screen>
   );
 }

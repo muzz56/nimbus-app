@@ -84,7 +84,8 @@ export const ADD_ONS: AddOn[] = [
 ];
 
 export const CARRIERS = ['Halcyon Wireless', 'Pinecone Mobile', 'Brightwave Cellular', 'Northstar Talk', 'Other'];
-export const LANDLINE_PROVIDERS = ['Copperline Phone Co.', 'Harbor Home Voice', 'Meridian Cable', 'Other'];
+/** Same fictional providers as the Nimbus API's PortProviders query. */
+export const LANDLINE_PROVIDERS = ['Cedar Telephone', 'Maple Line Co.', 'Riverbend Voice', 'Other'];
 
 export const AREA_CODES = ['206', '312', '415', '512', '617', '720'];
 

@@ -14,9 +14,11 @@ import { space } from '@/theme';
 export default function Activated() {
   const t = useT();
   const plan = usePlan();
-  const { number, activate } = useApp();
+  const { number, activate, sessionSource, set } = useApp();
   const go = () => {
-    activate();
+    // Live API: the account was already synced. Offline demo: seed a believable account.
+    if (sessionSource === 'api') set({ activated: true, resumeRoute: null, quote: null, order: null });
+    else activate();
     router.replace('/subscription');
   };
   return (

@@ -3,12 +3,13 @@ import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
-import { Button, Chip, Choice, Section, Segmented, Skeleton } from '@/components/ui';
+import { Button, Chip, Choice, ErrorNotice, Notice, Section, Segmented, Skeleton } from '@/components/ui';
+import { getSource, type SourceError, useDataSource } from '@/data';
 import { AREA_CODES } from '@/data/catalog';
 import { useT } from '@/i18n';
-import { suggestNumbers } from '@/lib/api';
 import { advance, TOTAL_STEPS } from '@/lib/flow';
 import { fmtPhone } from '@/lib/format';
+import { toSourceError } from '@/lib/useAction';
 import { useApp } from '@/store/app';
 import { space, useColors } from '@/theme';
 
@@ -23,25 +24,31 @@ export default function NumberStep() {
   const [loading, setLoading] = useState(true);
   const [batch, setBatch] = useState(0);
   const [portKind, setPortKind] = useState<'mobile' | 'landline'>('mobile');
+  const [error, setError] = useState<SourceError | null>(null);
+  const live = useDataSource((s) => s.kind === 'api');
 
   /** Asks for a fresh set of numbers; the effect below does the fetching. */
   const refresh = (ac = area) => {
     setLoading(true);
+    setError(null);
     setPicked(null);
     setArea(ac);
     setBatch((b) => b + 1);
   };
 
   useEffect(() => {
-    let live = true;
-    suggestNumbers(area).then((nums) => {
-      if (!live) return;
-      setOptions(nums);
-      setPicked(nums[0]);
-      setLoading(false);
-    });
+    let active = true;
+    getSource()
+      .then((source) => source.availableNumbers(area))
+      .then((nums) => {
+        if (!active) return;
+        setOptions(nums);
+        setPicked(nums[0] ?? null);
+      })
+      .catch((e) => active && setError(toSourceError(e)))
+      .finally(() => active && setLoading(false));
     return () => {
-      live = false;
+      active = false;
     };
   }, [area, batch]);
 
@@ -89,6 +96,10 @@ export default function NumberStep() {
                   </View>
                 ))}
               </View>
+            ) : error ? (
+              <ErrorNotice error={error} onRetry={() => refresh()} />
+            ) : options.length === 0 ? (
+              <Notice text={t('No numbers left in {area} right now. Try another area code.', { area })} />
             ) : (
               <View accessibilityRole="radiogroup" accessibilityLabel={t('Suggested numbers')} style={{ gap: space.sm }}>
                 {options.map((n) => (
@@ -97,6 +108,11 @@ export default function NumberStep() {
               </View>
             )}
           </Section>
+          {live ? (
+            <Notice
+              text={t('On live data the network assigns your number when the line activates, so this choice is a preview. You’ll see your number on the last screen.')}
+            />
+          ) : null}
         </>
       ) : (
         <Section title={t('What kind of number is it?')}>

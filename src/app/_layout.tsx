@@ -5,7 +5,7 @@ import {
   InstrumentSans_700Bold,
 } from '@expo-google-fonts/instrument-sans';
 import { SchibstedGrotesk_700Bold, SchibstedGrotesk_800ExtraBold, useFonts } from '@expo-google-fonts/schibsted-grotesk';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -15,11 +15,16 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DeviceFrame } from '@/components/DeviceFrame';
 import { PortalHost } from '@/components/Portal';
-import { ToastHost } from '@/components/Toast';
-import { useHydrated } from '@/store/app';
+import { toast, ToastHost } from '@/components/Toast';
+import { useDataSource, warmSource } from '@/data';
+import { guardSession } from '@/data/session';
+import { translate } from '@/i18n';
+import { useApp, useHydrated } from '@/store/app';
 import { useColors, useScheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+// Start the API health check right away, in parallel with fonts and storage.
+warmSource();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -34,6 +39,16 @@ export default function RootLayout() {
   const scheme = useScheme();
   const c = useColors();
   const ready = (fontsLoaded || !!fontError) && hydrated;
+  const sourceKind = useDataSource((s) => s.kind);
+
+  useEffect(() => {
+    // Wait for the navigator to mount before redirecting.
+    if (!sourceKind || !ready) return;
+    if (guardSession(sourceKind)) {
+      toast(translate(useApp.getState().settings.language, 'You’re on live data now. Sign in again to continue.'));
+      router.replace('/onboarding/auth');
+    }
+  }, [sourceKind, ready]);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});

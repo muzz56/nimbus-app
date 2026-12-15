@@ -2,7 +2,7 @@
 
 **Live demo: https://muzz56.github.io/nimbus-app/**
 
-Nimbus is the mobile app for **Nimbus Mobile**, a made-up prepaid carrier. It covers the whole customer journey, from first launch through activation to day-to-day self-care. One Expo codebase runs on iOS and Android (try it in Expo Go) and on the web through react-native-web. On a wide screen the web build shows the app inside a phone frame; on a phone it fills the screen.
+Nimbus is the mobile app for **Nimbus Mobile**, a made-up prepaid carrier. It covers the whole customer journey, from first launch through activation to day-to-day self-care. One Expo codebase runs on iOS and Android (try it in Expo Go) and on the web through react-native-web. It talks to the live [Nimbus GraphQL API](https://github.com/muzz56/nimbus-api), the same API that serves the Activate web app, and falls back to an on-device demo when the API can't be reached. On a wide screen the web build shows the app inside a phone frame; on a phone it fills the screen.
 
 Fictional brand and data. Built with AI-assisted engineering (Claude Code).
 
@@ -44,13 +44,13 @@ The full before set is in `docs/screenshots/before/`.
 **Onboarding** (8 steps with a progress bar; if you close the app it picks up where you left off)
 
 - Welcome carousel with swipe paging (Reanimated + Gesture Handler)
-- Sign in or create an account, then a 6-digit one-time code with an SMS consent step
+- Sign in or create an account with just an email, then a 6-digit code sent by email (the live API shows the demo code on screen), with optional SMS alerts
 - Biometric sign-in opt-in: Face ID or fingerprint on a device (`expo-local-authentication`), simulated on the web
 - Plan picker: Drizzle, Breeze, Gale and Storm
 - SIM choice: eSIM, order a physical SIM, or link a SIM you already have. Linking scans the SIM card's barcode with `expo-camera` on a device; on the web you type the number
 - Phone number: pick one of four suggested numbers by area code, or bring your own number. Mobile and landline numbers each have their own multi-step transfer flow, with number checks
-- Payment and shipping with a test card, an order review and an order summary
-- eSIM install with a status check ("not installed yet", then check again, then activated), followed by an animated celebration
+- Payment and shipping with a test card, an order review priced by the server's quote, and an order summary
+- Order tracking: a live timeline (packing, shipped, out for delivery, eSIM installed, line active) streamed over server-sent events, with a polling fallback, then an animated celebration
 
 **Self-care tabs**
 
@@ -66,6 +66,8 @@ The full before set is in `docs/screenshots/before/`.
 - **React Native 0.88** and **react-native-web** for the browser build
 - **Reanimated 4** for the carousel, data ring, sheets and the activation celebration (which respects Reduce Motion)
 - **Gesture Handler** for the swipeable carousel
+- **Apollo Client** with **graphql-sse** for the live API, and typed operations from **GraphQL Code Generator** (`src/graphql` → `src/gql`)
+- **expo-secure-store** for API tokens on a device (local storage on the web), **expo-crypto** for idempotency keys
 - **Zustand** with `persist` and **AsyncStorage**, so the demo state survives reloads
 - **expo-haptics**, **expo-local-authentication**, **expo-camera** and **expo-clipboard**, each with a web fallback
 - **react-native-svg** for the logo and data ring; **Schibsted Grotesk** and **Instrument Sans** via `@expo-google-fonts`; **Lucide** icons (`lucide-react-native`)
@@ -75,20 +77,61 @@ Every native API has a web fallback: haptics do nothing on the web, the biometri
 
 Accessibility: every control has a label and role, touch targets are at least 48 pt, the theme is dark by default, and the onboarding progress bar is exposed to screen readers as "Step n of 8".
 
+## Architecture
+
+One API serves both apps. [nimbus-api](https://github.com/muzz56/nimbus-api) is a GraphQL server on Vercel with a database behind it. **Activate** ([activate-demo](https://github.com/muzz56/activate-demo)), the Vite + React web activation flow, and **Nimbus**, this Expo app, both call the same schema: the same plans, quotes, orders, accounts and demo users.
+
+```
+                    ┌────────────────────────────────────┐
+                    │  nimbus-api  (Vercel, GraphQL)     │
+                    │  /api/graphql   queries, mutations │
+                    │                 order SSE stream   │
+                    └───────▲─────────────────▲──────────┘
+                            │                 │
+            HTTPS + SSE     │                 │   HTTPS + SSE
+                            │                 │
+              ┌─────────────┴───┐     ┌───────┴─────────────────────┐
+              │ Activate (web)  │     │ Nimbus (Expo: iOS, Android, │
+              │ activation flow │     │ web)  onboarding+self-care  │
+              └─────────────────┘     └───────┬─────────────────────┘
+                                              │  NimbusSource
+                                      ┌───────┴────────┐
+                                      │ api  │  mock   │
+                                      └────────────────┘
+```
+
+Inside Nimbus, every screen talks to one interface, `NimbusSource` (`src/data/source.ts`), which has two implementations:
+
+- **`apiSource`** (`src/data/api-source.ts`): Apollo Client against the live API. It signs in with the emailed code, renews an expired quote, sends an idempotency key with every payment and order, and follows an order over SSE (`expo/fetch` streams on a device). If the stream stalls or drops, it falls back to polling the order every 2 seconds.
+- **`mockSource`** (`src/data/mock-source.ts`): the original on-device demo, with scripted latency and order timelines. Nothing leaves the device.
+
+The app picks a source at startup (`src/data/index.ts`):
+
+1. `?mock=1` in the web URL, or **Account → Demo data → Offline demo**, uses the mock.
+2. Otherwise it calls the API's health check (4 s timeout). If the API and its database answer, it uses the live API; if not, it falls back to the offline demo.
+
+A small badge in the header always says which one you're on: **Live API** or **Offline demo**. Tap it to see why, and to check the API again. Errors from either source arrive as one typed `SourceError` (network, rate limited, declined, expired and so on), so every screen shows the same retry and error states.
+
+To point the app at another deployment, set `EXPO_PUBLIC_NIMBUS_API_URL` (for example, a local `nimbus-api` at `http://localhost:3000/api/graphql`). Native builds send no `Origin` header, and the web origin is allowed by the API's CORS settings, so no keys are needed.
+
+After changing an operation in `src/graphql`, run `npm run codegen` to regenerate the types.
+
 ## Demo data
 
-The backend is fake: `src/lib/api.ts` adds some random latency, and nothing leaves the device.
+**Live API.** Create an account with any email ending `@nimbus.example`; the code is shown on screen. Or sign in as a seeded customer: `alex@nimbus.example` (active Breeze line, account credit) or `sam@nimbus.example` (payment due). In live mode the server assigns your phone number when the line activates, and a landline transfer also asks for the account PIN.
+
+**Offline demo** (`?mock=1`, or when the API is down). `src/lib/api.ts` adds some random latency, and nothing leaves the device.
 
 | What | Value |
 | --- | --- |
-| One-time code | any 6 digits (the hint shows `123456`) |
+| Email code | `123456` (the screen shows it) |
 | Test card | `4242 4242 4242 4242`, any future expiry and CVC. Cards ending `0002` are declined |
 | Number transfer | any valid 10-digit North American number; numbers ending `0000` are not eligible |
-| SIM card number | the "Use a sample SIM number" button fills `8901260123456789012` |
+| SIM card number | the "Use a sample SIM number" button fills `8901260123456789011` |
 | Voucher PIN | any 16 digits gives $20; `1111222233334444` gives $25, `5555666677778888` gives $50 |
 | Promo codes | `CLOUD9` ($9 credit), `WELCOME10` (10% off renewal), `SKYHIGH` (20% off add-ons) |
 
-To start over, use **Account → Reset demo**.
+Both modes accept the same test card and sample SIM number. To start over, use **Account → Reset demo**; on the live API this also resets a seeded customer (alex, sam) to their starting state.
 
 ## Run it on your phone with Expo Go
 
@@ -111,6 +154,7 @@ Every native module the app uses is included in Expo Go, so you don't need a dev
 npm run web          # dev server in the browser
 npm run typecheck    # tsc --noEmit
 npm run lint         # expo lint
+npm run codegen      # regenerate typed GraphQL operations
 npm run build:web    # static export to dist/ (base URL /nimbus-app)
 npm run deploy       # build, then force-push dist/ to the gh-pages branch
 ```
@@ -123,7 +167,10 @@ The web build is a static export (`npx expo export -p web`) with `experiments.ba
 src/
   app/          routes: welcome, onboarding/*, (tabs)/*, sub/*, pay/*, me/*, help/*
   components/   UI kit, sheet, toast, rings, celebration, phone frame, SIM scanner
-  data/         plans, add-ons, rewards, help topics (all fictional)
+  data/         NimbusSource (api + mock), Apollo client, session helpers;
+                plans, add-ons, rewards, help topics (all fictional)
+  graphql/      GraphQL operations, shared with nimbus-api's client package
+  gql/          generated types (npm run codegen)
   i18n/         English keys and the French map
   lib/          fake API, formatting, validation, haptics, biometrics
   store/        Zustand store, persisted to AsyncStorage

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Screen } from '@/components/Screen';
 import { TxList } from '@/components/TxList';
 import { Txt } from '@/components/Txt';
-import { Amount, Badge, Button, Card, ListCard, Row, Section } from '@/components/ui';
+import { Amount, Badge, Button, Card, ListCard, Row, Section, SyncNotice } from '@/components/ui';
 import { useLang, useT } from '@/i18n';
 import { daysUntil, fmtDate, fmtMoney } from '@/lib/format';
 import { useApp, usePlan } from '@/store/app';
@@ -22,6 +22,7 @@ export default function PaymentTab() {
 
   return (
     <Screen tab title={t('Payment')}>
+      <SyncNotice />
       <View style={{ gap: space.md }}>
         <View style={{ gap: 4 }}>
           <Txt v="label" c="muted">

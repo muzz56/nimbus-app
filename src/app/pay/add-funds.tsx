@@ -1,15 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
 import { toast } from '@/components/Toast';
-import { Button, Chip, Field, Notice, OrderSummary, Row, ListCard, Section, Segmented } from '@/components/ui';
+import { Button, Chip, ErrorNotice, Field, OrderSummary, Row, ListCard, Section, Segmented } from '@/components/ui';
+import { getSource } from '@/data';
+import { newIdempotencyKey, syncAccount } from '@/data/session';
 import { useT } from '@/i18n';
-import { ApiError, chargeCard, redeemVoucher } from '@/lib/api';
 import { fmtMoney, onlyDigits } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { goBack } from '@/lib/flow';
+import { useAction } from '@/lib/useAction';
 import { useApp } from '@/store/app';
 import { space } from '@/theme';
 
@@ -24,43 +26,41 @@ export default function AddFunds() {
   const [custom, setCustom] = useState('');
   const [pin, setPin] = useState('');
   const [voucher, setVoucher] = useState<number | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, setError, run } = useAction();
+  /** One key per top-up attempt, reused if the same attempt is retried. */
+  const attempt = useRef<{ key: string; amount: number } | null>(null);
 
   const value = custom ? Number(custom) : amount;
   const customErr = custom && (value < 5 || value > 200) ? t('Enter between $5 and $200') : null;
 
-  const payCard = async () => {
+  const payCard = () => {
     if (customErr || !value) return haptic.error();
-    setBusy(true);
-    setError(null);
-    try {
-      await chargeCard(card?.last4 ?? '', value);
-      addTx({ label: t('Added funds'), amount: value, method: card ? `${card.brand} •••• ${card.last4}` : 'Card' });
+    if (attempt.current?.amount !== value) attempt.current = { key: newIdempotencyKey(), amount: value };
+    const key = attempt.current.key;
+    run(async () => {
+      const source = await getSource();
+      await source.addFunds(value, card, key);
+      attempt.current = null;
+      // Live API: the server holds the balance, so read it back. Offline demo: record it here.
+      if (source.kind === 'api') await syncAccount();
+      else addTx({ label: t('Added funds'), amount: value, method: card ? `${card.brand} •••• ${card.last4}` : 'Card' });
       haptic.success();
       toast(t('{amount} added to your balance', { amount: fmtMoney(value) }));
       goBack('/payment');
-    } catch (e) {
-      haptic.error();
-      setError(e instanceof ApiError ? t(e.message) : t('Something went wrong'));
-    } finally {
-      setBusy(false);
-    }
+    });
   };
 
-  const checkVoucher = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await redeemVoucher(pin);
-      setVoucher(r.amount);
-    } catch (e) {
-      haptic.error();
-      setError(e instanceof ApiError ? t(e.message) : t('Something went wrong'));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const checkVoucher = () =>
+    run(async () => {
+      const source = await getSource();
+      const r = await source.redeemVoucher(pin);
+      if (!r.applied) return setVoucher(r.amount);
+      // The API redeems in one step, so there's nothing left to confirm.
+      await syncAccount();
+      haptic.success();
+      toast(t('{amount} added to your balance', { amount: fmtMoney(r.amount) }));
+      goBack('/payment');
+    });
 
   const redeem = () => {
     if (voucher == null) return;
@@ -85,7 +85,7 @@ export default function AddFunds() {
             onPress={payCard}
           />
         ) : voucher == null ? (
-          <Button label={t('Check voucher')} loading={busy} disabled={onlyDigits(pin).length !== 16} onPress={checkVoucher} />
+          <Button label={t('Redeem voucher')} loading={busy} disabled={onlyDigits(pin).length !== 16} onPress={checkVoucher} />
         ) : (
           <Button label={t('Add {amount} to balance', { amount: fmtMoney(voucher) })} onPress={redeem} />
         )
@@ -163,7 +163,7 @@ export default function AddFunds() {
           ) : null}
         </>
       )}
-      {error ? <Notice tone="danger" icon="alert-circle" text={error} /> : null}
+      <ErrorNotice error={error} />
     </Screen>
   );
 }

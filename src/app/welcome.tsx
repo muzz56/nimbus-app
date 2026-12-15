@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { Lockup } from '@/components/Logo';
+import { SourceBadge } from '@/components/SourceBadge';
 import { Txt } from '@/components/Txt';
 import { Amount, Badge, Button, useCardStyle } from '@/components/ui';
 import { PLANS } from '@/data/catalog';
@@ -61,6 +62,8 @@ export default function Welcome() {
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top, paddingBottom: insets.bottom + space.lg }}>
       <View style={styles.top}>
         <Lockup height={22} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+        <SourceBadge />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('Skip intro')}
@@ -70,6 +73,7 @@ export default function Welcome() {
             {t('Skip')}
           </Txt>
         </Pressable>
+        </View>
       </View>
 
       <View style={{ flex: 1 }} onLayout={onLayout}>

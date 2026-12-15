@@ -2,6 +2,8 @@ import { LinkSimForm } from '@/components/LinkSimForm';
 import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
 import { Card } from '@/components/ui';
+import { getSource } from '@/data';
+import { ensureQuote } from '@/data/session';
 import { useT } from '@/i18n';
 import { advance, TOTAL_STEPS } from '@/lib/flow';
 import { useApp } from '@/store/app';
@@ -22,8 +24,10 @@ export default function LinkSim() {
       </Card>
       <LinkSimForm
         cta={t('Link SIM')}
-        onLinked={(iccid) => {
-          set({ iccid, sim: 'link' });
+        onLinked={async (iccid) => {
+          const source = await getSource();
+          const quote = await source.selectSim((await ensureQuote()).id, 'link', iccid);
+          set({ iccid, sim: 'link', quote });
           advance('/onboarding/number');
         }}
       />

@@ -13,7 +13,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "dev.muzz56.nimbus",
       "infoPlist": {
-        "NSFaceIDUsageDescription": "Nimbus uses Face ID so you can sign in without your password.",
+        "NSFaceIDUsageDescription": "Nimbus uses Face ID so you can sign in without waiting for an email code.",
         "NSCameraUsageDescription": "Nimbus uses the camera to scan the barcode on your SIM card."
       }
     },
@@ -57,10 +57,11 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Nimbus uses Face ID so you can sign in without your password."
+          "faceIDPermission": "Nimbus uses Face ID so you can sign in without waiting for an email code."
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-secure-store"
     ],
     "experiments": {
       "baseUrl": "/nimbus-app",

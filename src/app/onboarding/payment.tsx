@@ -3,11 +3,14 @@ import { View } from 'react-native';
 
 import { CardFields, useCardForm } from '@/components/CardForm';
 import { Screen } from '@/components/Screen';
-import { Button, Checkbox, Field, Section } from '@/components/ui';
+import { Button, Checkbox, ErrorNotice, Field, Section } from '@/components/ui';
+import { getSource } from '@/data';
+import { ensureQuote } from '@/data/session';
 import { useT } from '@/i18n';
 import { advance, TOTAL_STEPS } from '@/lib/flow';
 import { onlyDigits } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
+import { useAction } from '@/lib/useAction';
 import { useApp } from '@/store/app';
 import { space } from '@/theme';
 
@@ -25,6 +28,7 @@ export default function Payment() {
   });
   const [autoPay, setAutoPay] = useState(true);
   const [touched, setTouched] = useState(false);
+  const { busy, error, run } = useAction();
 
   const shipErr = {
     name: ship.name.trim().length < 2 ? t('Enter a name') : null,
@@ -39,9 +43,22 @@ export default function Payment() {
     setTouched(true);
     const ok = form.check();
     if (!ok || !shipValid) return haptic.error();
-    set({ card: form.toCard(), shipping: needsShipping ? { ...ship, region: ship.region.toUpperCase() } : null });
-    setSettings({ autoPay });
-    advance('/onboarding/review');
+    const shipping = needsShipping ? { ...ship, region: ship.region.toUpperCase() } : null;
+    run(async () => {
+      const source = await getSource();
+      let quoteId = (await ensureQuote()).id;
+      if (shipping) quoteId = (await source.setShipping(quoteId, shipping)).id;
+      // The full card number goes to the source once; the store keeps only brand and last 4.
+      const { quote, card } = await source.setCard(quoteId, {
+        number: form.rawNumber,
+        expiry: form.fields.expiry,
+        cvc: form.fields.cvc,
+        holder: form.fields.holder,
+      });
+      set({ card, shipping, quote });
+      setSettings({ autoPay });
+      advance('/onboarding/review');
+    });
   };
 
   const e = (k: keyof typeof shipErr) => (touched ? shipErr[k] : null);
@@ -51,7 +68,8 @@ export default function Payment() {
       step={{ n: 7, of: TOTAL_STEPS }}
       title={needsShipping ? t('Payment and shipping') : t('Payment')}
       subtitle={t('You won’t be charged until you place the order.')}
-      footer={<Button label={t('Review order')} onPress={next} />}>
+      footer={<Button label={error?.retryable ? t('Try again') : t('Review order')} loading={busy} onPress={next} />}>
+      <ErrorNotice error={error} />
       <Section title={t('Card')}>
         <CardFields form={form} />
         <Checkbox

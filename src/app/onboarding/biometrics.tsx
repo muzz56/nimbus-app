@@ -50,7 +50,7 @@ export default function Biometrics() {
     <Screen
       step={{ n: 3, of: TOTAL_STEPS }}
       title={t('Hi {name}, sign in faster next time', { name: user?.name.split(' ')[0] ?? '' })}
-      subtitle={t('Use {label} instead of your password when you open the app.', { label })}
+      subtitle={t('Use {label} instead of an email code when you open the app.', { label })}
       footer={
         <>
           <Button

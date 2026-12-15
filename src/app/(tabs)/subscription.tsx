@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Ring } from '@/components/Ring';
 import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
-import { Amount, Badge, Button, Card, ListCard, Notice, Row, Section } from '@/components/ui';
+import { Amount, Badge, Button, Card, ListCard, Notice, Row, Section, SyncNotice } from '@/components/ui';
 import { planById } from '@/data/catalog';
 import { useLang, useT } from '@/i18n';
 import { daysUntil, fmtDate, fmtMoney, fmtPhone } from '@/lib/format';
@@ -36,6 +36,7 @@ export default function Subscription() {
 
   return (
     <Screen tab>
+      <SyncNotice />
       <View style={{ gap: 2 }}>
         <Txt v="small" c="muted" tabular>
           {[plan?.name, number ? fmtPhone(number.value) : null].filter(Boolean).join(' · ')}
