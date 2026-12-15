@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 
 /**
- * Nimbus Mobile brand tokens (brand spec v2.0). Flare coral on Ash warm neutrals.
+ * Nimbus Mobile brand tokens (brand spec v2.1). Flare coral on Ash warm neutrals.
  * Dark and light are designed separately, not inverted.
  *
  * Fills vs. selection: `brand` is the Flare fill for primary actions and progress, in both themes,
@@ -19,7 +19,7 @@ export const palettes = {
     lineStrong: '#443E3A',
     ink: '#F7F2EE',
     muted: '#B5ACA6',
-    subtle: '#8F8580',
+    subtle: '#9A908B',
     brand: '#FF5A36',
     brandPressed: '#E8431F',
     onBrand: '#1A0D08',
@@ -49,11 +49,11 @@ export const palettes = {
     lineStrong: '#D2C9C2',
     ink: '#1E1A18',
     muted: '#5B534E',
-    subtle: '#6F6661',
+    subtle: '#69605B',
     brand: '#FF5A36',
     brandPressed: '#E8431F',
     onBrand: '#1A0D08',
-    brandText: '#C23A1A',
+    brandText: '#B83718',
     brandSoft: '#FFEDE7',
     accent: '#1E1A18',
     onAccent: '#F8F5F2',
@@ -61,7 +61,7 @@ export const palettes = {
     onSecondary: '#F8F5F2',
     success: '#0A7547',
     successSoft: '#EAF6EF',
-    warning: '#9A5B00',
+    warning: '#945700',
     warningSoft: '#FBF1E1',
     danger: '#C21F4B',
     dangerSoft: '#FCEBEF',
