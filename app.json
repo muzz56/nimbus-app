@@ -1,0 +1,70 @@
+{
+  "expo": {
+    "name": "Nimbus",
+    "slug": "nimbus-app",
+    "version": "1.0.0",
+    "description": "Nimbus: a React Native self-care app for Nimbus Mobile, a fictional prepaid carrier.",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "nimbusapp",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#121433",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "dev.muzz56.nimbus",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Nimbus uses Face ID so you can sign in without your password.",
+        "NSCameraUsageDescription": "Nimbus uses the camera to scan the barcode on your SIM card."
+      }
+    },
+    "android": {
+      "package": "dev.muzz56.nimbus",
+      "adaptiveIcon": {
+        "backgroundColor": "#20245A",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro",
+      "name": "Nimbus · Self-care demo",
+      "shortName": "Nimbus",
+      "themeColor": "#121433",
+      "backgroundColor": "#121433",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#121433",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 96
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Nimbus uses the camera to scan the barcode on your SIM card.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Nimbus uses Face ID so you can sign in without your password."
+        }
+      ],
+      "expo-font"
+    ],
+    "experiments": {
+      "baseUrl": "/nimbus-app",
+      "typedRoutes": false
+    }
+  }
+}

@@ -1,0 +1,93 @@
+import { router } from 'expo-router';
+import { View } from 'react-native';
+
+import { Screen } from '@/components/Screen';
+import { TxList } from '@/components/TxList';
+import { Txt } from '@/components/Txt';
+import { Badge, Button, Card, ListCard, Row, Section } from '@/components/ui';
+import { useLang, useT } from '@/i18n';
+import { daysUntil, fmtDate, fmtMoney } from '@/lib/format';
+import { usePlan, useApp } from '@/store/app';
+import { space } from '@/theme';
+
+export default function PaymentTab() {
+  const t = useT();
+  const lang = useLang();
+  const plan = usePlan();
+  const { balance, renewalDate, card, txs, settings, promo } = useApp();
+  const due = plan?.price ?? 0;
+  const short = Math.max(0, due - balance);
+
+  return (
+    <Screen tab title={t('Payment')}>
+      <Card tone="raised">
+        <Txt v="label" c="muted">
+          {t('Balance')}
+        </Txt>
+        <Txt v="display">{fmtMoney(balance)}</Txt>
+        <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.md }}>
+          <Button small label={t('Add funds')} icon="add" onPress={() => router.push('/pay/add-funds')} style={{ flex: 1 }} />
+          <Button
+            small
+            variant="secondary"
+            label={t('Voucher')}
+            icon="ticket-outline"
+            onPress={() => router.push({ pathname: '/pay/add-funds', params: { method: 'voucher' } })}
+            style={{ flex: 1 }}
+          />
+        </View>
+      </Card>
+
+      <Section title={t('Upcoming payment')}>
+        <Card>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View>
+              <Txt v="h2">{fmtMoney(due)}</Txt>
+              <Txt v="small" c="muted">
+                {t('{date} · in {n} days', { date: fmtDate(renewalDate, lang), n: daysUntil(renewalDate) })}
+              </Txt>
+            </View>
+            {short === 0 ? (
+              <Badge label={t('Covered')} tone="ok" />
+            ) : (
+              <Badge label={t('{amount} short', { amount: fmtMoney(short) })} tone="warm" />
+            )}
+          </View>
+          <Txt v="small" c="muted" style={{ marginTop: space.sm }}>
+            {short === 0
+              ? t('Your balance covers your next renewal.')
+              : settings.autoPay
+                ? t('Auto-pay will charge {amount} to your card.', { amount: fmtMoney(short) })
+                : t('Add {amount} before renewal to keep your service.', { amount: fmtMoney(short) })}
+          </Txt>
+          <Button
+            small
+            variant="ghost"
+            label={t('View details')}
+            onPress={() => router.push('/pay/upcoming')}
+            style={{ alignSelf: 'flex-start', marginTop: space.sm }}
+          />
+        </Card>
+      </Section>
+
+      <Section title={t('Manage')}>
+        <ListCard>
+          <Row
+            icon="card-outline"
+            title={t('Update card')}
+            subtitle={card ? `${card.brand} •••• ${card.last4} · ${card.expiry}` : t('No card saved')}
+            onPress={() => router.push('/pay/update-card')}
+          />
+          <Row icon="time-outline" title={t('Payment history')} onPress={() => router.push('/pay/history')} />
+          <Row icon="pricetag-outline" title={t('Validate a promo')} value={promo?.code} onPress={() => router.push('/promo')} last />
+        </ListCard>
+      </Section>
+
+      <Section
+        title={t('Recent activity')}
+        action={<Button small variant="ghost" label={t('See all')} onPress={() => router.push('/pay/history')} />}>
+        <TxList txs={txs.slice(0, 3)} />
+      </Section>
+    </Screen>
+  );
+}
