@@ -19,10 +19,10 @@ if (typeof document !== 'undefined' && !document.getElementById('nb-web-css')) {
   el.textContent = `
     [role="button"]:focus-visible, [role="tab"]:focus-visible, [role="radio"]:focus-visible, [role="checkbox"]:focus-visible,
     [role="switch"]:focus-visible, [role="link"]:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible {
-      outline: 2px solid var(--nb-focus, #FFC42E) !important; outline-offset: 2px;
+      outline: 2px solid var(--nb-focus, #FF7A5C) !important; outline-offset: 2px;
     }
     input:focus-visible { outline: none; }
-    ::selection { background: rgba(255, 196, 46, 0.35); }
+    ::selection { background: rgba(255, 90, 54, 0.35); }
   `;
   document.head.appendChild(el);
 }
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     borderRadius: 60,
     backgroundColor: '#000000',
     borderWidth: 1,
-    borderColor: '#343B4B',
+    borderColor: '#443E3A',
     boxShadow: '0 1px 0 rgba(255,255,255,0.06) inset, 0 50px 100px -20px rgba(0,0,0,0.8)',
   } as never,
   screen: { flex: 1, borderRadius: 49, overflow: 'hidden' },

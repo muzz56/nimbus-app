@@ -30,7 +30,7 @@ const meta = [
   `<meta name="twitter:image" content="${site}og.png" />`,
 ].join("");
 if (!html.includes("name=\"description\"")) html = html.replace("</head>", meta + "</head>");
-html = html.replace("<body>", "<body style=\"background:#0B0D12\">");
+html = html.replace("<body>", "<body style=\"background:#151312\">");
 fs.writeFileSync(f, html);
 '
 

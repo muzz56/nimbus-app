@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 
-import { useColors, useScheme } from '@/theme';
+import { useColors } from '@/theme';
 
 import { MARK, WORDMARK } from './brandPaths';
 
@@ -33,13 +33,12 @@ function MarkBody({ fill, clipId }: { fill: string; clipId: string }) {
 
 /**
  * Nimbus Mobile mark: a cloud built from four signal bars.
- * Sunbreak on dark, ink on light, unless a colour is given. `tight` crops to the cloud itself.
+ * Flare coral in both themes, unless a colour is given. `tight` crops to the cloud itself.
  */
 export function Logo({ size = 40, color, tight }: { size?: number; color?: string; tight?: boolean }) {
   const c = useColors();
-  const scheme = useScheme();
   const clipId = useClipId();
-  const fill = color ?? (scheme === 'dark' ? c.brand : c.ink);
+  const fill = color ?? c.brand;
   const b = MARK.bounds;
   const viewBox = tight ? `${b.x} ${b.y} ${b.width} ${b.height}` : '0 0 64 64';
   const w = tight ? (size * b.width) / b.height : size;
@@ -53,13 +52,12 @@ export function Logo({ size = 40, color, tight }: { size?: number; color?: strin
 /** Mark + wordmark lockup. The cloud sits on the wordmark baseline at 76% of its height. */
 export function Lockup({ height = 28, markColor, wordColor }: { height?: number; markColor?: string; wordColor?: string }) {
   const c = useColors();
-  const scheme = useScheme();
   const clipId = useClipId();
   const k = (height * 0.76) / MARK.bounds.height; // mark units -> px
   const markW = MARK.bounds.width * k;
   const gap = height * 0.24;
   const wordW = (WORDMARK.width / WORDMARK.height) * height;
-  const mark = markColor ?? (scheme === 'dark' ? c.brand : c.ink);
+  const mark = markColor ?? c.brand;
   return (
     <View
       accessible

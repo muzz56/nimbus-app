@@ -24,7 +24,7 @@ Fictional brand and data. Built with AI-assisted engineering (Claude Code).
 
 ## Design
 
-Nimbus has its own brand: **Sunbreak** (`#FFC42E`) as the one brand colour, cool **Storm** slate neutrals, and semantic colours tuned for AA contrast in both themes. Dark and light are designed separately rather than inverted. Headings use **Schibsted Grotesk** with tight tracking, body text uses **Instrument Sans** with tabular figures for money and data, and icons are **Lucide** at a 1.75 stroke. The logo is a geometric "signal cloud": a cloud cut into four signal bars. All tokens live in one place (`src/theme/tokens.ts`).
+Nimbus has its own brand: **Flare** coral (`#FF5A36`) as the one brand colour, a deep ink secondary, warm **Ash** neutrals (warm charcoal in dark mode, warm white in light), and semantic colours tuned for AA contrast in both themes. Dark and light are designed separately rather than inverted. Headings use **Schibsted Grotesk** with tight tracking, body text uses **Instrument Sans** with tabular figures for money and data, and icons are **Lucide** at a 1.75 stroke. The logo is a geometric "signal cloud": a cloud cut into four signal bars. All tokens live in one place (`src/theme/tokens.ts`).
 
 Every screen has its states designed: loading skeletons, empty states, inline errors, success, disabled and offline. Every list action can be undone from a toast. Motion runs 120–250 ms and respects Reduce Motion. Each screen has one primary action, and every touch target is at least 44 pt.
 
