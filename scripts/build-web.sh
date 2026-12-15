@@ -20,6 +20,36 @@ html = html.replace("<body>", "<body style=\"background:#121433\">");
 fs.writeFileSync(f, html);
 '
 
-# Deep links (e.g. /nimbus-app/payment) fall back to the app shell.
+# Give every route its own copy of the app shell (e.g. dist/payment.html), so a
+# reload or deep link gets a 200 from GitHub Pages instead of the 404 page.
+# Anything not listed still falls back to the shell through 404.html.
+node -e '
+const fs = require("fs");
+const path = require("path");
+const shell = fs.readFileSync("dist/index.html");
+const routes = [];
+(function walk(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) walk(full);
+    else if (/\.tsx$/.test(e.name) && !e.name.startsWith("_")) {
+      const route = path.relative("src/app", full).replace(/\.tsx$/, "").replace(/\([^)]+\)\//g, "");
+      if (route !== "index") routes.push(route);
+    }
+  }
+})("src/app");
+// Help topics are the only dynamic route; their ids come from src/data/catalog.ts.
+const catalog = fs.readFileSync("src/data/catalog.ts", "utf8");
+const start = catalog.indexOf("export const HELP_TOPICS");
+const end = catalog.indexOf("\nexport ", start + 1);
+const block = catalog.slice(start, end === -1 ? undefined : end);
+const ids = [...block.matchAll(/id: \x27([a-z-]+)\x27/g)].map((m) => m[1]);
+for (const r of routes.flatMap((r) => (r.includes("[id]") ? ids.map((id) => r.replace("[id]", id)) : [r]))) {
+  const out = path.join("dist", r + ".html");
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, shell);
+}
+console.log("Route pages:", routes.length, "plus", ids.length, "help topics");
+'
 cp dist/index.html dist/404.html
 echo "Built dist/"

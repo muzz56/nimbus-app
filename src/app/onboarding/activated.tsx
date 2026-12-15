@@ -20,7 +20,7 @@ export default function Activated() {
     router.replace('/subscription');
   };
   return (
-    <Screen footer={<Button label={t('Go to my account')} icon="arrow-forward" onPress={go} />}>
+    <Screen requireSignIn footer={<Button label={t('Go to my account')} icon="arrow-forward" onPress={go} />}>
       <Celebration label={t('You’re activated')} />
       <Animated.View entering={FadeInDown.delay(400).duration(500)} style={{ gap: space.md }}>
         <Txt v="display" center>

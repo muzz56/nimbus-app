@@ -24,6 +24,7 @@ export default function Summary() {
 
   return (
     <Screen
+      requireSignIn
       footer={
         <Button
           label={sim === 'esim' ? t('Install my eSIM') : sim === 'physical' ? t('My SIM has arrived') : t('Activate my SIM')}

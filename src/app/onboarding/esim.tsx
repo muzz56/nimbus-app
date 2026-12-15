@@ -56,6 +56,7 @@ export default function EsimInstall() {
 
   return (
     <Screen
+      requireSignIn
       title={isEsim ? t('Install your eSIM') : t('Activate your SIM')}
       subtitle={isEsim ? t('Stay on Wi-Fi and keep the app open.') : t('Put the SIM in your phone and restart it.')}
       footer={

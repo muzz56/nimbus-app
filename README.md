@@ -94,7 +94,7 @@ npm run build:web    # static export to dist/ (base URL /nimbus-app)
 npm run deploy       # build, then force-push dist/ to the gh-pages branch
 ```
 
-The web build is a static export (`npx expo export -p web`) with `experiments.baseUrl` set to `/nimbus-app`. GitHub Pages serves it from the `gh-pages` branch. The build script adds `.nojekyll` (so `_expo/` is served) and a `404.html` copy of the app shell (so deep links work).
+The web build is a static export (`npx expo export -p web`) with `experiments.baseUrl` set to `/nimbus-app`. GitHub Pages serves it from the `gh-pages` branch. The build script adds `.nojekyll` (so `_expo/` is served) and a copy of the app shell for every route (`payment.html`, `onboarding/otp.html` and so on), so deep links and reloads load cleanly. `404.html` catches anything else.
 
 ## Project layout
 

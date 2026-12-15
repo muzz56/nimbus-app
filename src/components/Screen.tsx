@@ -1,9 +1,10 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
+import { useApp } from '@/store/app';
 import { radius, space, TOUCH, useColors } from '@/theme';
 
 import { Icon } from './Icon';
@@ -19,12 +20,21 @@ type Props = {
   /** Tab screens sit above the tab bar, so they skip the bottom inset. */
   tab?: boolean;
   headerRight?: ReactNode;
+  /** Onboarding screens after the code step: send the user back to sign in if they arrived by URL without an account. */
+  requireSignIn?: boolean;
 };
 
-export function Screen({ title, subtitle, back, step, footer, children, tab, headerRight }: Props) {
+export function Screen({ title, subtitle, back, step, footer, children, tab, headerRight, requireSignIn }: Props) {
   const c = useColors();
   const t = useT();
   const insets = useSafeAreaInsets();
+  const hasUser = useApp((s) => s.user !== null);
+  const signedIn = useApp((s) => s.signedIn);
+  // Onboarding steps depend on the ones before them. A deep link past them starts over at the right step.
+  const needsUser = step ? step.n >= 2 : requireSignIn;
+  const needsSignIn = step ? step.n >= 3 : requireSignIn;
+  if (needsUser && !hasUser) return <Redirect href="/onboarding/auth" />;
+  if (needsSignIn && !signedIn) return <Redirect href="/onboarding/otp" />;
   const goBack = () => {
     if (typeof back === 'function') return back();
     if (router.canGoBack()) router.back();
