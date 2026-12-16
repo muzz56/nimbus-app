@@ -14,6 +14,19 @@ export type NumberChoice =
 /** Only brand, last 4 and expiry are kept. `id` is the API's payment-method id when the card was saved there. */
 export type Card = { id?: string; last4: string; brand: string; name: string; expiry: string };
 export type Shipping = { name: string; street: string; city: string; region: string; postal: string };
+/** A promo code credited to the account (live API). Credit is in dollars. */
+export type AppliedPromo = { code: string; label: string; credit: number; appliedAt: string };
+
+/** The phone on the line (live API). Money is in dollars. */
+export type LineDevice = {
+  name: string;
+  color: string | null;
+  hex: string | null;
+  storage: string | null;
+  since: string | null;
+  financing: { monthly: number; monthsLeft: number; remaining: number } | null;
+};
+
 export type Tx = {
   id: string;
   date: string;
@@ -63,6 +76,10 @@ type Data = {
   addOns: { id: string; name: string; at: string }[];
   txs: Tx[];
   promo: Promo | null;
+  /** Live API: promo codes credited to the account, newest first. */
+  appliedPromos: AppliedPromo[];
+  /** Live API: the phone on the line, if one was bought or financed with it. */
+  device: LineDevice | null;
   redeemed: string[];
   survey: Record<string, number> | null;
   pendingPlanId: string | null;
@@ -109,6 +126,8 @@ const initial = (): Data => ({
   addOns: [],
   txs: [],
   promo: null,
+  appliedPromos: [],
+  device: null,
   redeemed: [],
   survey: null,
   pendingPlanId: null,
@@ -181,6 +200,8 @@ export const useApp = create<AppState>()(
           usage: snap.usage,
           card: snap.card,
           txs: snap.txs,
+          appliedPromos: snap.appliedPromos,
+          device: snap.device,
           settings: { ...get().settings, autoPay: snap.autoPay },
         }),
       signOut: () => set({ signedIn: false }),

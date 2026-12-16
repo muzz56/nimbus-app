@@ -4,12 +4,13 @@ import { ScrollView, View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
 import { Button, Chip, Choice, ErrorNotice, Notice, Section, Segmented, Skeleton } from '@/components/ui';
-import { getSource, type SourceError, useDataSource } from '@/data';
+import { getSource, type SourceError } from '@/data';
+import { ensureQuote } from '@/data/session';
 import { AREA_CODES } from '@/data/catalog';
 import { useT } from '@/i18n';
 import { advance, TOTAL_STEPS } from '@/lib/flow';
 import { fmtPhone } from '@/lib/format';
-import { toSourceError } from '@/lib/useAction';
+import { toSourceError, useAction } from '@/lib/useAction';
 import { useApp } from '@/store/app';
 import { space, useColors } from '@/theme';
 
@@ -25,13 +26,14 @@ export default function NumberStep() {
   const [batch, setBatch] = useState(0);
   const [portKind, setPortKind] = useState<'mobile' | 'landline'>('mobile');
   const [error, setError] = useState<SourceError | null>(null);
-  const live = useDataSource((s) => s.kind === 'api');
+  const save = useAction();
 
   /** Asks for a fresh set of numbers; the effect below does the fetching. */
   const refresh = (ac = area) => {
     setLoading(true);
     setError(null);
     setPicked(null);
+    save.setError(null);
     setArea(ac);
     setBatch((b) => b + 1);
   };
@@ -52,12 +54,22 @@ export default function NumberStep() {
     };
   }, [area, batch]);
 
-  const next = () => {
-    if (mode === 'port') return router.push({ pathname: '/onboarding/port', params: { kind: portKind } });
-    if (!picked) return;
-    set({ number: { mode: 'new', value: picked } });
-    advance('/onboarding/payment');
-  };
+  /** Puts the chosen number on the quote, so the line activates on it. */
+  const next = () =>
+    save.run(async () => {
+      const source = await getSource();
+      const quote = await ensureQuote();
+      if (mode === 'port') {
+        // A number picked earlier would win over the transfer: drop it.
+        if (quote.phoneNumber) set({ quote: await source.selectNumber(quote.id, null) });
+        router.push({ pathname: '/onboarding/port', params: { kind: portKind } });
+        return;
+      }
+      if (!picked) return;
+      const updated = await source.selectNumber(quote.id, picked);
+      set({ quote: updated, number: { mode: 'new', value: updated.phoneNumber ?? picked } });
+      advance('/onboarding/payment');
+    });
 
   return (
     <Screen
@@ -65,7 +77,14 @@ export default function NumberStep() {
       step={{ n: 6, of: TOTAL_STEPS }}
       title={t('Choose your number')}
       subtitle={t('Get a new number or bring the one you have.')}
-      footer={<Button label={t('Continue')} disabled={mode === 'new' && !picked} onPress={next} />}>
+      footer={
+        <Button
+          label={save.error?.retryable ? t('Try again') : t('Continue')}
+          disabled={mode === 'new' && !picked}
+          loading={save.busy}
+          onPress={next}
+        />
+      }>
       <Segmented
         label={t('Number options')}
         value={mode}
@@ -108,10 +127,14 @@ export default function NumberStep() {
               </View>
             )}
           </Section>
-          {live ? (
-            <Notice
-              text={t('On live data the network assigns your number when the line activates, so this choice is a preview. You’ll see your number on the last screen.')}
-            />
+          {save.error ? (
+            <View style={{ gap: space.sm }}>
+              <ErrorNotice error={save.error} />
+              {/* A number someone else just took comes back as invalid: offer a fresh set. */}
+              {!save.error.retryable ? (
+                <Button small variant="secondary" icon="refresh" label={t('Show other numbers')} onPress={() => refresh()} />
+              ) : null}
+            </View>
           ) : null}
         </>
       ) : (

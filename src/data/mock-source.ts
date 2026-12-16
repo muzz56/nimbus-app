@@ -20,7 +20,7 @@ async function wrap<T>(fn: () => Promise<T>, kind: SourceError['kind'] = 'invali
   }
 }
 
-const quote = (id = uid('Q')) => ({ id, expiresAt: null, lines: null });
+const quote = (id = uid('Q'), phoneNumber: string | null = null) => ({ id, expiresAt: null, lines: null, phoneNumber });
 
 /** The steps a mock order walks through, with the delay before each one, in ms. */
 function script(sim: SimChoice | null): [number, Partial<OrderView>][] {
@@ -87,6 +87,10 @@ export function mockSource(get: () => AppState): NimbusSource {
     async selectSim(quoteId) {
       await mock.generic(400);
       return quote(quoteId);
+    },
+    async selectNumber(quoteId, phoneNumber) {
+      await mock.generic(300);
+      return quote(quoteId, phoneNumber);
     },
     async setShipping(quoteId) {
       return quote(quoteId);
@@ -164,6 +168,10 @@ export function mockSource(get: () => AppState): NimbusSource {
     async checkPromo(code) {
       const p = await wrap(() => mock.validatePromo(code));
       return { code: p.code, label: p.label };
+    },
+    async applyAccountPromo() {
+      // The offline demo applies codes on the device (see the promo screen).
+      throw new SourceError('unknown', 'Promo codes are applied on this device in the offline demo.');
     },
     async setAutopay() {},
     async resetDemo() {},

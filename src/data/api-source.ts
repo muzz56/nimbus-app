@@ -12,6 +12,7 @@ import { Platform } from 'react-native';
 import {
   AddFundsDocument,
   AddPaymentMethodDocument,
+  ApplyAccountPromoDocument,
   AvailableNumbersDocument,
   CheckPromoDocument,
   CheckSimDocument,
@@ -27,6 +28,7 @@ import {
   RequestSignInCodeDocument,
   ResetDemoDataDocument,
   RetryEsimInstallDocument,
+  SelectPhoneNumberDocument,
   SelectSimDocument,
   SetAutopayDocument,
   SetQuotePaymentMethodDocument,
@@ -42,7 +44,7 @@ import { onlyDigits } from '@/lib/format';
 import type { Card, SimChoice, Tx } from '@/store/app';
 
 import { createNimbusApolloClient, localStorageTokens, type TokenStore, type Tokens } from './apollo';
-import { type AccountSnapshot, type NimbusSource, type OrderView, type PriceLine, type QuoteView, SourceError } from './source';
+import { type AccountSnapshot, type NimbusSource, type OrderView, type PriceLine, type QuoteView, sessionEndedMessage, SourceError } from './source';
 
 const TOKEN_KEY = 'nimbus.tokens';
 
@@ -80,6 +82,9 @@ const CODE_KIND: Record<string, SourceError['kind']> = {
   CONFLICT: 'invalid',
 };
 
+/** Why the last token refresh failed (e.g. DEMO_SESSION_EXPIRED), for the signed-out message. */
+let endReason: string | null = null;
+
 /** Turns Apollo and fetch failures into a SourceError. */
 function toSourceError(e: unknown): SourceError {
   if (e instanceof SourceError) return e;
@@ -88,7 +93,7 @@ function toSourceError(e: unknown): SourceError {
     if (g) {
       const code = String(g.extensions?.code ?? '');
       const kind = CODE_KIND[code] ?? 'unknown';
-      if (kind === 'signed_out') return new SourceError(kind, 'Your session ended. Sign in again to continue.');
+      if (kind === 'signed_out') return new SourceError(kind, sessionEndedMessage(endReason));
       if (kind === 'rate_limited') return new SourceError(kind, 'Too many tries. Wait a minute, then try again.', 60);
       if (kind === 'unavailable') return new SourceError(kind, 'That service is busy right now. Try again in a moment.');
       return new SourceError(kind, kind === 'unknown' ? 'Something went wrong on our side. Try again.' : g.message);
@@ -121,7 +126,7 @@ function toQuote(q: QuoteFieldsFragment): QuoteView {
   // Keep the visible total equal to what the API will charge.
   const shown = Math.round(lines.reduce((s, l) => s + l.amount, 0) * 100);
   if (shown !== p.dueToday.cents) lines.push({ label: 'Adjustment', amount: dollars(p.dueToday.cents - shown) });
-  return { id: q.id, expiresAt: q.expiresAt, lines };
+  return { id: q.id, expiresAt: q.expiresAt, lines, phoneNumber: q.phoneNumber ?? null };
 }
 
 function toOrder(o: OrderFieldsFragment): OrderView {
@@ -160,10 +165,14 @@ const toCard = (pm: MePayment): Card => ({
 const activeSub = (account: MeAccount | null | undefined): MeSub | null =>
   account?.subscriptions.find((s) => s.status === 'ACTIVE') ?? account?.subscriptions.find((s) => s.status !== 'CANCELLED') ?? null;
 
-export function apiSource(uri: string): NimbusSource {
+export function apiSource(uri: string, onSessionEnded?: (reason: string | null) => void): NimbusSource {
   const client: ApolloClient<NormalizedCacheObject> = createNimbusApolloClient({
     uri,
     tokens,
+    onSignedOut: (reason) => {
+      endReason = reason ?? null;
+      onSessionEnded?.(endReason);
+    },
     // expo/fetch streams response bodies on iOS and Android, which SSE needs.
     sseFetch: Platform.OS === 'web' ? undefined : (expoFetch as unknown as typeof fetch),
   });
@@ -219,6 +228,7 @@ export function apiSource(uri: string): NimbusSource {
       if (r?.__typename === 'ValidationError') throw new SourceError('invalid', r.issues[0]?.message ?? r.message);
       if (r?.__typename !== 'AuthPayload') throw new SourceError('unknown', 'Something went wrong on our side. Try again.');
       await tokens.set({ accessToken: r.accessToken, refreshToken: r.refreshToken });
+      endReason = null;
       await client.clearStore();
       const profile = await me();
       return {
@@ -269,6 +279,15 @@ export function apiSource(uri: string): NimbusSource {
           async () =>
             (await client.mutate({ mutation: SelectSimDocument, variables: { input: { quoteId: id, option: SIM_OPTION[sim], iccid: iccid ?? null } } })).data
               ?.selectSim,
+        );
+        return unwrap(r, 'Quote');
+      }),
+
+    selectNumber: (quoteId, phoneNumber) =>
+      onQuote(quoteId, async (id) => {
+        const r = await call(
+          async () =>
+            (await client.mutate({ mutation: SelectPhoneNumberDocument, variables: { input: { quoteId: id, phoneNumber } } })).data?.selectPhoneNumber,
         );
         return unwrap(r, 'Quote');
       }),
@@ -464,6 +483,28 @@ export function apiSource(uri: string): NimbusSource {
         card: pm ? toCard(pm) : null,
         txs,
         pendingPlanId: sub?.pendingPlan?.id ?? null,
+        appliedPromos: (profile.account?.appliedPromos ?? []).map((p) => ({
+          code: p.code,
+          label: p.label,
+          credit: dollars(p.credit.cents),
+          appliedAt: p.appliedAt,
+        })),
+        device: sub?.device
+          ? {
+              name: sub.device.device.name,
+              color: sub.device.color?.name ?? null,
+              hex: sub.device.color?.hex ?? null,
+              storage: sub.device.storageLabel ?? null,
+              since: sub.device.since ?? null,
+              financing: sub.device.financing
+                ? {
+                    monthly: dollars(sub.device.financing.monthlyPayment.cents),
+                    monthsLeft: sub.device.financing.monthsLeft,
+                    remaining: dollars(sub.device.financing.remaining.cents),
+                  }
+                : null,
+            }
+          : null,
       };
     },
 
@@ -500,6 +541,15 @@ export function apiSource(uri: string): NimbusSource {
       );
       if (!r.valid) throw new SourceError('invalid', r.reason ?? 'That code is not valid or has expired');
       return { code: r.code, label: r.label ?? r.code };
+    },
+
+    async applyAccountPromo(code) {
+      const entered = code.trim().toUpperCase();
+      const r = await call(async () => (await client.mutate({ mutation: ApplyAccountPromoDocument, variables: { code: entered } })).data?.applyAccountPromo);
+      const account = unwrap(r, 'Account');
+      const p = account.appliedPromos.find((a) => a.code.toUpperCase() === entered) ?? account.appliedPromos[0];
+      if (!p) throw new SourceError('unknown', 'Something went wrong on our side. Try again.');
+      return { code: p.code, label: p.label, credit: dollars(p.credit.cents), appliedAt: p.appliedAt };
     },
 
     async setAutopay(enabled) {

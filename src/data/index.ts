@@ -32,6 +32,14 @@ type SourceState = {
 
 export const useDataSource = create<SourceState>(() => ({ status: 'checking', kind: null, reason: null, checkedAt: null }));
 
+/**
+ * Set when a live session can't be renewed (the refresh token failed). `reason` is the
+ * server's extensions.reason, e.g. DEMO_SESSION_EXPIRED when a demo sandbox has ended.
+ * The root layout listens and sends the user back to sign in.
+ */
+export const useSessionEnd = create<{ at: number | null; reason: string | null }>(() => ({ at: null, reason: null }));
+export const markSessionEnded = (reason?: string | null) => useSessionEnd.setState({ at: Date.now(), reason: reason ?? null });
+
 const mock = mockSource(() => useApp.getState());
 let api: NimbusSource | null = null;
 let current: Promise<NimbusSource> | null = null;
@@ -69,7 +77,7 @@ async function pick(): Promise<NimbusSource> {
   await waitForHydration();
   const settle = (kind: SourceKind, reason: SourceReason) => {
     useDataSource.setState({ status: 'ready', kind, reason, checkedAt: new Date().toISOString() });
-    return kind === 'api' ? (api ??= apiSource(API_URL)) : mock;
+    return kind === 'api' ? (api ??= apiSource(API_URL, markSessionEnded)) : mock;
   };
   if (forcedByUrl()) return settle('mock', 'url');
   if (useApp.getState().settings.dataSource === 'mock') return settle('mock', 'setting');

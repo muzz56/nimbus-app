@@ -1,6 +1,7 @@
 import { type Href, router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { DeviceCard } from '@/components/DeviceCard';
 import { Ring } from '@/components/Ring';
 import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
@@ -24,7 +25,7 @@ export default function Subscription() {
   const c = useColors();
   const lang = useLang();
   const plan = usePlan();
-  const { user, number, balance, renewalDate, usage, addOns, promo, pendingPlanId, settings } = useApp();
+  const { user, number, balance, renewalDate, usage, addOns, promo, appliedPromos, device, pendingPlanId, settings } = useApp();
   const days = daysUntil(renewalDate);
   const totalData = plan?.dataGb ? plan.dataGb + usage.bonusData : null;
   const left = totalData ? Math.max(0, Math.round((totalData - usage.dataUsed) * 10) / 10) : null;
@@ -127,6 +128,12 @@ export default function Subscription() {
         />
       ) : null}
 
+      {device ? (
+        <Section title={t('Your phone')}>
+          <DeviceCard device={device} />
+        </Section>
+      ) : null}
+
       <Section title={t('Manage')}>
         <ListCard>
           <Row
@@ -147,7 +154,7 @@ export default function Subscription() {
             subtitle={t('Data, roaming and calling')}
             onPress={() => router.push('/sub/shop')}
           />
-          <Row icon="pricetag-outline" title={t('Promo code')} value={promo?.code} onPress={() => router.push('/promo' as Href)} last />
+          <Row icon="pricetag-outline" title={t('Promo code')} value={promo?.code ?? appliedPromos[0]?.code} onPress={() => router.push('/promo' as Href)} last />
         </ListCard>
       </Section>
 

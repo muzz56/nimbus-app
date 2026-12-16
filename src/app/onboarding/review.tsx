@@ -19,7 +19,7 @@ import { space } from '@/theme';
 export default function Review() {
   const t = useT();
   const plan = usePlan();
-  const { sim, iccid, number, card, shipping, user, set } = useApp();
+  const { sim, iccid, number, card, shipping, user, set, quote } = useApp();
   const lines = useOrderLines();
   const live = useDataSource((s) => s.kind === 'api');
   const [agree, setAgree] = useState(false);
@@ -57,9 +57,9 @@ export default function Review() {
   const numText = !number
     ? ''
     : number.mode === 'new'
-      ? live
+      ? live && !quote?.phoneNumber
         ? t('New number, assigned when your line activates')
-        : t('New number {n}', { n: fmtPhone(number.value) })
+        : t('New number {n}', { n: fmtPhone(quote?.phoneNumber ?? number.value) })
       : t('Transfer {n} from {p}', { n: fmtPhone(number.value), p: number.provider });
 
   return (

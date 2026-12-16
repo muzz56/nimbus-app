@@ -18,6 +18,7 @@ import { space } from '@/theme';
 const DEMO_ACCOUNTS = [
   { email: 'alex@nimbus.example', label: 'Alex · active line' },
   { email: 'sam@nimbus.example', label: 'Sam · payment due' },
+  { email: 'jo@nimbus.example', label: 'Jo · new customer' },
 ];
 
 export default function Auth() {

@@ -48,7 +48,7 @@ The full before set is in `docs/screenshots/before/`.
 - Biometric sign-in opt-in: Face ID or fingerprint on a device (`expo-local-authentication`), simulated on the web
 - Plan picker: Drizzle, Breeze, Gale and Storm
 - SIM choice: eSIM, order a physical SIM, or link a SIM you already have. Linking scans the SIM card's barcode with `expo-camera` on a device; on the web you type the number
-- Phone number: pick one of four suggested numbers by area code, or bring your own number. Mobile and landline numbers each have their own multi-step transfer flow, with number checks
+- Phone number: pick one of four suggested numbers by area code (the line activates on the one you pick), or bring your own number. Mobile and landline numbers each have their own multi-step transfer flow, with number checks
 - Payment and shipping with a test card, an order review priced by the server's quote, and an order summary
 - Order tracking: a live timeline (packing, shipped, out for delivery, eSIM installed, line active) streamed over server-sent events, with a polling fallback, then an animated celebration
 
@@ -112,13 +112,15 @@ The app picks a source at startup (`src/data/index.ts`):
 
 A small badge in the header always says which one you're on: **Live API** or **Offline demo**. Tap it to see why, and to check the API again. Errors from either source arrive as one typed `SourceError` (network, rate limited, declined, expired and so on), so every screen shows the same retry and error states.
 
+Two things stay on the device even on the live API: rewards points, which the schema doesn't cover, and French versions of text the server writes (price-line labels, order notes).
+
 To point the app at another deployment, set `EXPO_PUBLIC_NIMBUS_API_URL` (for example, a local `nimbus-api` at `http://localhost:3000/api/graphql`). Native builds send no `Origin` header, and the web origin is allowed by the API's CORS settings, so no keys are needed.
 
 After changing an operation in `src/graphql`, run `npm run codegen` to regenerate the types.
 
 ## Demo data
 
-**Live API.** Create an account with any email ending `@nimbus.example`; the code is shown on screen. Or sign in as a seeded customer: `alex@nimbus.example` (active Breeze line, account credit) or `sam@nimbus.example` (payment due). In live mode the server assigns your phone number when the line activates, and a landline transfer also asks for the account PIN.
+**Live API.** Create an account with any email ending `@nimbus.example`; the code is shown on screen. Or sign in as a seeded customer: `alex@nimbus.example` (active Breeze line with a financed phone, account credit), `sam@nimbus.example` (payment due) or `jo@nimbus.example` (new customer, ready to activate). Each seeded sign-in gets its own private copy of that account for an hour, so you can change anything without affecting other visitors; when it ends, the app asks you to sign in again. The number you pick is the one your line activates on. Promo codes (`CLOUD9`, `SKYHIGH`, `WELCOME10`) are credited to your account balance, once per account, and a phone bought with the line shows on the Plan and Account tabs. A landline transfer also asks for the account PIN.
 
 **Offline demo** (`?mock=1`, or when the API is down). `src/lib/api.ts` adds some random latency, and nothing leaves the device.
 

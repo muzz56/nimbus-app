@@ -9,7 +9,8 @@ import { motion, radius, shadow, space, useColors, useScheme } from '@/theme';
 import { Icon } from './Icon';
 import { Txt } from './Txt';
 
-type Tone = 'ok' | 'bad';
+/** ok: done; info: something you should know (no success check); bad: it failed. */
+type Tone = 'ok' | 'info' | 'bad';
 type Action = { label: string; onPress: () => void };
 type ToastState = {
   msg: string | null;
@@ -52,7 +53,11 @@ export function ToastHost() {
         accessibilityLiveRegion="polite"
         role="status"
         style={[styles.toast, shadow.float, { backgroundColor: dark ? c.lineStrong : c.ink }]}>
-        <Icon name={tone === 'ok' ? 'checkmark-circle' : 'alert-circle'} c={tone === 'ok' ? (dark ? 'success' : 'brand') : 'danger'} stroke={2} />
+        <Icon
+          name={tone === 'ok' ? 'checkmark-circle' : tone === 'info' ? 'information-circle' : 'alert-circle'}
+          c={tone === 'ok' ? (dark ? 'success' : 'brand') : tone === 'info' ? (dark ? 'info' : 'bg') : 'danger'}
+          stroke={2}
+        />
         <Txt v="label" style={{ flex: 1, color: dark ? c.ink : c.bg }}>
           {msg}
         </Txt>

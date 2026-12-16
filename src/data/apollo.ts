@@ -1,4 +1,5 @@
-// Copied from muzz56/nimbus-api packages/client/src/apollo.ts (MIT), unchanged apart from this line.
+// Copied from muzz56/nimbus-api packages/client/src/apollo.ts (MIT). Nimbus change: onSignedOut
+// also gets the refresh failure's extensions.reason (e.g. DEMO_SESSION_EXPIRED).
 /**
  * Reference Apollo Client (v3.14) setup for Nimbus API, shared by web and React Native.
  * Copy it into a frontend, or import it if you consume this package.
@@ -34,8 +35,8 @@ export interface NimbusClientOptions {
   realtime?: 'sse' | 'poll';
   /** fetch used for SSE. Browsers: global fetch. React Native: `import { fetch } from 'expo/fetch'`. */
   sseFetch?: typeof fetch;
-  /** Called when refresh fails and the user must sign in again. */
-  onSignedOut?: () => void;
+  /** Called when refresh fails and the user must sign in again, with the server's reason if any. */
+  onSignedOut?: (reason?: string) => void;
 }
 
 const REFRESH = `mutation RefreshSession($refreshToken: String!) { refreshSession(refreshToken: $refreshToken) { accessToken refreshToken } }`;
@@ -55,6 +56,12 @@ export class SSELink extends ApolloLink {
   }
 }
 
+class RefreshError extends Error {
+  constructor(readonly reason?: string) {
+    super('refresh failed');
+  }
+}
+
 export function createNimbusApolloClient(opts: NimbusClientOptions) {
   let refreshing: Promise<string | null> | null = null;
 
@@ -69,14 +76,17 @@ export function createNimbusApolloClient(opts: NimbusClientOptions) {
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ query: REFRESH, variables: { refreshToken: current.refreshToken } }),
         });
-        const json = (await res.json()) as { data?: { refreshSession?: Tokens } };
+        const json = (await res.json()) as {
+          data?: { refreshSession?: Tokens };
+          errors?: { extensions?: { reason?: string } }[];
+        };
         const next = json.data?.refreshSession;
-        if (!next) throw new Error('refresh failed');
+        if (!next) throw new RefreshError(json.errors?.[0]?.extensions?.reason);
         await opts.tokens.set(next);
         return next.accessToken;
-      } catch {
+      } catch (e) {
         await opts.tokens.clear();
-        opts.onSignedOut?.();
+        opts.onSignedOut?.(e instanceof RefreshError ? e.reason : undefined);
         return null;
       } finally {
         refreshing = null;

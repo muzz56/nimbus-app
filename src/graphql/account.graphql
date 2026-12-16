@@ -5,6 +5,7 @@ query Me {
     name
     phone
     isDemo
+    sandboxExpiresAt
     unreadNotificationCount
     paymentMethods { ...PaymentMethodFields }
     account {
@@ -13,6 +14,7 @@ query Me {
       status
       autopay
       balance { ...MoneyFields }
+      appliedPromos { code label credit { ...MoneyFields } appliedAt }
       subscriptions {
         id
         phoneNumber
@@ -24,6 +26,14 @@ query Me {
         activatedAt
         plan { ...PlanFields }
         pendingPlan { id name price { ...MoneyFields } }
+        device {
+          sku
+          device { id name }
+          color { id name hex }
+          storageLabel
+          since
+          financing { monthlyPayment { ...MoneyFields } monthsLeft remaining { ...MoneyFields } }
+        }
         usage {
           data { used allowance unit percentUsed }
           minutes { used allowance unit percentUsed }
@@ -83,6 +93,13 @@ mutation AddFunds($input: AddFundsInput!) {
 mutation RedeemVoucher($code: String!) {
   redeemVoucher(code: $code) {
     ... on Account { id status balance { ...MoneyFields } }
+    ...UserErrorFields
+  }
+}
+
+mutation ApplyAccountPromo($code: String!) {
+  applyAccountPromo(code: $code) {
+    ... on Account { id balance { ...MoneyFields } appliedPromos { code label credit { ...MoneyFields } appliedAt } }
     ...UserErrorFields
   }
 }

@@ -7,7 +7,7 @@ import { create } from 'zustand';
 
 import { useApp } from '@/store/app';
 
-import { getSource } from './index';
+import { getSource, markSessionEnded, useSessionEnd } from './index';
 import { type QuoteView, SourceError } from './source';
 
 /** Client-generated idempotency key (Hermes has no crypto.randomUUID). */
@@ -58,6 +58,18 @@ export function resetJourney() {
  * use and the saved session isn't from it, start clean (keeping the email to prefill).
  * Returns true when it reset the session, so the caller can explain why.
  */
+/**
+ * A live session that can't be renewed: sign out on this device, drop the half-built order
+ * and keep the email so the sign-in screen can prefill it. Returns false if already signed out.
+ */
+export function endLiveSession(): boolean {
+  const s = useApp.getState();
+  if (!s.signedIn || s.sessionSource !== 'api') return false;
+  s.signOut();
+  resetJourney();
+  return true;
+}
+
 export function guardSession(kind: 'api' | 'mock'): boolean {
   const s = useApp.getState();
   if (kind !== 'api' || !s.signedIn || s.sessionSource === 'api') return false;
@@ -126,6 +138,6 @@ export async function refreshAccount() {
   } catch (e) {
     const err = e instanceof SourceError ? e : new SourceError('unknown', 'Something went wrong. Try again.');
     useSync.setState({ status: 'error', error: err });
-    if (err.kind === 'signed_out') useApp.getState().signOut();
+    if (err.kind === 'signed_out') markSessionEnded(useSessionEnd.getState().reason);
   }
 }

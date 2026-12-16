@@ -5,6 +5,7 @@ import { Platform, View } from 'react-native';
 
 import { useBiometricPrompt } from '@/components/BiometricPrompt';
 import { Screen } from '@/components/Screen';
+import { deviceDetails } from '@/components/DeviceCard';
 import { Sheet } from '@/components/Sheet';
 import { toast } from '@/components/Toast';
 import { Txt } from '@/components/Txt';
@@ -20,7 +21,7 @@ import { space, useColors } from '@/theme';
 export default function Account() {
   const t = useT();
   const c = useColors();
-  const { user, number, sim, iccid, settings, setSettings, resetDemo, sessionSource } = useApp();
+  const { user, number, sim, iccid, settings, setSettings, resetDemo, sessionSource, device } = useApp();
   const live = sessionSource === 'api';
   const sourceKind = useDataSource((s) => s.kind);
   const [confirm, setConfirm] = useState<'logout' | 'reset' | 'source' | null>(null);
@@ -80,8 +81,11 @@ export default function Account() {
             title={t('Change SIM or buy an eSIM')}
             subtitle={simLabel}
             onPress={() => router.push('/me/sim')}
-            last
+            last={!device}
           />
+          {device ? (
+            <Row icon="phone-portrait-outline" title={device.name} subtitle={deviceDetails(device) || t('Your phone')} last />
+          ) : null}
         </ListCard>
       </Section>
 

@@ -16,8 +16,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DeviceFrame } from '@/components/DeviceFrame';
 import { PortalHost } from '@/components/Portal';
 import { toast, ToastHost } from '@/components/Toast';
-import { useDataSource, warmSource } from '@/data';
-import { guardSession } from '@/data/session';
+import { sessionEndedMessage, useDataSource, useSessionEnd, warmSource } from '@/data';
+import { endLiveSession, guardSession } from '@/data/session';
 import { translate } from '@/i18n';
 import { useApp, useHydrated } from '@/store/app';
 import { useColors, useScheme } from '@/theme';
@@ -45,10 +45,19 @@ export default function RootLayout() {
     // Wait for the navigator to mount before redirecting.
     if (!sourceKind || !ready) return;
     if (guardSession(sourceKind)) {
-      toast(translate(useApp.getState().settings.language, 'You’re on live data now. Sign in again to continue.'));
+      toast(translate(useApp.getState().settings.language, 'You’re on live data now. Sign in again to continue.'), 'info');
       router.replace('/onboarding/auth');
     }
   }, [sourceKind, ready]);
+
+  // A live session that can't be renewed (e.g. the demo sandbox ended): back to sign in.
+  const sessionEndedAt = useSessionEnd((s) => s.at);
+  useEffect(() => {
+    if (!sessionEndedAt || !ready || !endLiveSession()) return;
+    const { language } = useApp.getState().settings;
+    toast(translate(language, sessionEndedMessage(useSessionEnd.getState().reason)), 'info');
+    router.replace('/onboarding/auth?mode=signin');
+  }, [sessionEndedAt, ready]);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});

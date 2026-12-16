@@ -4,7 +4,7 @@
  * interface, so they never know which one they are using. See src/data/index.ts for
  * how the source is picked at startup.
  */
-import type { Card, NumberChoice, Shipping, SimChoice, Tx } from '@/store/app';
+import type { AppliedPromo, Card, LineDevice, NumberChoice, Shipping, SimChoice, Tx } from '@/store/app';
 
 export type SourceKind = 'api' | 'mock';
 
@@ -16,6 +16,8 @@ export type QuoteView = {
   expiresAt: string | null;
   /** Server pricing. Null means "price it on the device" (mock mode). */
   lines: PriceLine[] | null;
+  /** The number the line will activate on, when one was chosen (live API only). */
+  phoneNumber: string | null;
 };
 
 export type EsimView = {
@@ -61,6 +63,8 @@ export type AccountSnapshot = {
   card: Card | null;
   txs: Tx[];
   pendingPlanId: string | null;
+  appliedPromos: AppliedPromo[];
+  device: LineDevice | null;
 };
 
 export type CardInput = { number: string; expiry: string; cvc: string; holder: string };
@@ -120,6 +124,8 @@ export interface NimbusSource {
   // Activation: a quote that collects choices, then an order.
   startActivation(planId: string): Promise<QuoteView>;
   selectSim(quoteId: string, sim: SimChoice, iccid?: string | null): Promise<QuoteView>;
+  /** Puts a number from availableNumbers on the quote, or null to have one assigned. */
+  selectNumber(quoteId: string, phoneNumber: string | null): Promise<QuoteView>;
   setShipping(quoteId: string, shipping: Shipping): Promise<QuoteView>;
   setCard(quoteId: string, card: CardInput): Promise<{ quote: QuoteView; card: Card }>;
   submitActivation(quoteId: string, idempotencyKey: string): Promise<OrderView>;
@@ -134,6 +140,13 @@ export interface NimbusSource {
   /** `applied` is true when the source has already credited the balance. */
   redeemVoucher(code: string): Promise<{ amount: number; applied: boolean }>;
   checkPromo(code: string): Promise<PromoView>;
+  /** Live API: credits a promo code to the account (once per account). Mock: not supported. */
+  applyAccountPromo(code: string): Promise<AppliedPromo>;
   setAutopay(enabled: boolean): Promise<void>;
   resetDemo(): Promise<void>;
 }
+/** The sign-in prompt for an ended session, in English (translate it at the call site). */
+export const sessionEndedMessage = (reason?: string | null) =>
+  reason === 'DEMO_SESSION_EXPIRED'
+    ? 'Your demo session ended. Sign in again to start a fresh one.'
+    : 'Your session ended. Sign in again to continue.';
