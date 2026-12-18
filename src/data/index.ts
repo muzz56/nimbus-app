@@ -11,7 +11,7 @@ import { create } from 'zustand';
 import { useApp } from '@/store/app';
 
 import { mockSource } from './mock-source';
-import type { NimbusSource, SourceKind } from './source';
+import { type NimbusSource, SourceError, type SourceKind } from './source';
 
 export * from './source';
 
@@ -73,14 +73,49 @@ const forcedByUrl = () => Platform.OS === 'web' && new URLSearchParams(globalThi
 
 /**
  * The API client (Apollo, graphql and the generated documents) is a separate chunk on the
- * web, so the first screen doesn't wait for it. It downloads alongside the health check.
+ * web. It loads on the first API call, or once the browser is idle a few seconds after a
+ * healthy check, so it never competes with the first screen or adds to start-up work.
  */
 let apiModule: Promise<typeof import('./api-source')> | null = null;
 const loadApi = () =>
   (apiModule ??= import('./api-source').catch((e) => {
-    apiModule = null; // let a later check try again
+    apiModule = null; // let a later call try again
     throw e;
   }));
+
+function lazyApiSource(): NimbusSource {
+  let real: Promise<NimbusSource> | null = null;
+  const load = () =>
+    (real ??= loadApi().then(
+      (m) => m.apiSource(API_URL, markSessionEnded),
+      () => {
+        real = null;
+        throw new SourceError('network', 'We couldn’t reach Nimbus. Check your connection and try again.');
+      },
+    ));
+  const watchOrder: NimbusSource['watchOrder'] = (orderId, onUpdate, onError) => {
+    let stop: (() => void) | null = null;
+    let stopped = false;
+    load().then((s) => {
+      if (!stopped) stop = s.watchOrder(orderId, onUpdate, onError);
+    }, onError);
+    return () => {
+      stopped = true;
+      stop?.();
+    };
+  };
+  const prefetch = () => void load().catch(() => {});
+  setTimeout(() => (typeof requestIdleCallback === 'function' ? requestIdleCallback(prefetch, { timeout: 2000 }) : prefetch()), 3000);
+  // Every other member is an async method: forward it once the client has loaded.
+  return new Proxy({} as NimbusSource, {
+    get(_, prop) {
+      if (prop === 'kind') return 'api';
+      if (prop === 'watchOrder') return watchOrder;
+      if (typeof prop !== 'string' || prop === 'then') return undefined; // not a thenable
+      return (...args: unknown[]) => load().then((s) => (s[prop as keyof NimbusSource] as (...a: unknown[]) => unknown).apply(s, args));
+    },
+  });
+}
 
 async function pick(): Promise<NimbusSource> {
   useDataSource.setState({ status: 'checking' });
@@ -92,11 +127,7 @@ async function pick(): Promise<NimbusSource> {
   if (forcedByUrl()) return settle('mock', 'url', mock);
   if (useApp.getState().settings.dataSource === 'mock') return settle('mock', 'setting', mock);
   if (!(await apiIsHealthy())) return settle('mock', 'unreachable', mock);
-  // Fetched only now, so the 150 KB client never competes with the first screen's chunks.
-  const mod = await loadApi().catch(() => null);
-  // The chunk couldn't load (offline mid-start): same as an unreachable API.
-  if (!mod) return settle('mock', 'unreachable', mock);
-  return settle('api', 'live', (api ??= mod.apiSource(API_URL, markSessionEnded)));
+  return settle('api', 'live', (api ??= lazyApiSource()));
 }
 
 /** The session's data source. The first call runs the health check; later calls reuse the answer. */
