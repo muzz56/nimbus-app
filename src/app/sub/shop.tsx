@@ -112,7 +112,7 @@ export default function Shop() {
                   a11yLabel={`${inCart ? t('In cart') : t('Add to cart')}: ${t(a.name)}`}
                   a11yHint={inCart ? t('Removes {name} from the cart', { name: t(a.name) }) : undefined}
                   onPress={() => toggle(a.id)}
-                  style={{ alignSelf: 'flex-start', marginTop: space.sm, minHeight: 40, ...(inCart ? { marginLeft: -space.md } : null) }}
+                  style={{ alignSelf: 'flex-start', marginTop: space.sm, ...(inCart ? { marginLeft: -space.md } : null) }}
                 />
               </View>
             </View>

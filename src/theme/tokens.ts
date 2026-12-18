@@ -113,7 +113,6 @@ export const motion = {
 
 export const fonts = {
   display: 'SchibstedGrotesk_700Bold',
-  displayHeavy: 'SchibstedGrotesk_800ExtraBold',
   regular: 'InstrumentSans_400Regular',
   medium: 'InstrumentSans_500Medium',
   semibold: 'InstrumentSans_600SemiBold',

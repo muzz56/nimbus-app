@@ -281,6 +281,7 @@ const styles = StyleSheet.create({
   bar: { height: 6, borderRadius: 3, overflow: 'hidden' },
   barFill: { height: 6, borderRadius: 3 },
   dots: { flexDirection: 'row', paddingHorizontal: GUTTER - 12, marginBottom: space.md },
-  dotHit: { minWidth: 32, minHeight: 32, alignItems: 'center', justifyContent: 'center' },
+  // 44 px hit area; the negative margins keep the dots where a 32 px cell put them.
+  dotHit: { minWidth: 44, minHeight: 44, margin: -6, alignItems: 'center', justifyContent: 'center' },
   dot: { height: 8, borderRadius: 4 },
 });

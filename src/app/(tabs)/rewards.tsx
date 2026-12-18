@@ -104,7 +104,7 @@ export default function Rewards() {
                   a11yHint={done ? undefined : afford ? t('Redeem {title}', { title: t(r.title) }) : t('Not enough points')}
                   disabled={done || !afford}
                   onPress={() => setPicked(r)}
-                  style={{ minHeight: 40, paddingHorizontal: space.md }}
+                  style={{ paddingHorizontal: space.md }}
                 />
               </View>
             );

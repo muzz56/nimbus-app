@@ -1,7 +1,9 @@
-import { forwardRef, type ReactNode, useState } from 'react';
+import { forwardRef, type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
+  type HostInstance,
   type PressableStateCallbackType,
   StyleSheet,
   Switch,
@@ -299,8 +301,37 @@ export function ToggleRow({
   last?: boolean;
 }) {
   const c = useColors();
+  const switchRef = useRef<HostInstance>(null);
+  useEffect(() => {
+    // The row is the control. On web the Switch's own input would still take Tab focus and clicks.
+    if (Platform.OS === 'web') (switchRef.current as unknown as HTMLElement | null)?.setAttribute('inert', '');
+  }, []);
+  // The whole row toggles, so the tap target is the 60 px row, not the 40x20 web switch.
   return (
-    <View style={[styles.row, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line }]}>
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value }}
+      aria-checked={value}
+      accessibilityLabel={title}
+      accessibilityHint={subtitle}
+      onPress={() => {
+        haptic.tap();
+        onChange(!value);
+      }}
+      // react-native-web presses only buttons on Space; a switch should toggle on it too.
+      {...({
+        onKeyDown: (e: { key: string; preventDefault: () => void }) => {
+          if (e.key !== ' ') return;
+          e.preventDefault();
+          haptic.tap();
+          onChange(!value);
+        },
+      } as object)}
+      style={(s: PressState) => [
+        styles.row,
+        !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line },
+        (s.pressed || s.hovered) && { backgroundColor: c.raised },
+      ]}>
       {icon ? <IconTile name={icon} /> : null}
       <View style={{ flex: 1, gap: 1 }}>
         <Txt v="h3" style={{ fontFamily: fonts.medium }}>
@@ -312,20 +343,16 @@ export function ToggleRow({
           </Txt>
         ) : null}
       </View>
-      <Switch
-        accessibilityLabel={title}
-        accessibilityHint={subtitle}
-        value={value}
-        onValueChange={(v) => {
-          haptic.tap();
-          onChange(v);
-        }}
-        trackColor={{ false: c.lineStrong, true: c.success }}
-        thumbColor="#FFFFFF"
-        ios_backgroundColor={c.lineStrong}
-        {...({ activeThumbColor: '#FFFFFF' } as object)}
-      />
-    </View>
+      <View ref={switchRef} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <Switch
+          value={value}
+          trackColor={{ false: c.lineStrong, true: c.success }}
+          thumbColor="#FFFFFF"
+          ios_backgroundColor={c.lineStrong}
+          {...({ activeThumbColor: '#FFFFFF' } as object)}
+        />
+      </View>
+    </Pressable>
   );
 }
 
@@ -337,6 +364,8 @@ export function Checkbox({ checked, onChange, label }: { checked: boolean; onCha
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
+      // react-native-web drops a false `checked`; the checkbox role needs aria-checked either way.
+      aria-checked={checked}
       accessibilityLabel={label}
       onPress={() => {
         haptic.tap();
@@ -614,7 +643,7 @@ const styles = StyleSheet.create({
   btnSmall: { minHeight: 44, paddingHorizontal: space.lg },
   card: { borderRadius: radius.lg, padding: space.lg },
   inputWrap: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.sm, paddingRight: space.sm },
-  input: { flex: 1, minHeight: 52, paddingHorizontal: space.lg, fontSize: 17, fontFamily: fonts.medium, outlineStyle: 'none' } as never,
+  input: { flex: 1, minWidth: 0, minHeight: 52, paddingHorizontal: space.lg, fontSize: 17, fontFamily: fonts.medium, outlineStyle: 'none' } as never,
   choice: { borderRadius: radius.lg, padding: space.lg, gap: space.md },
   rowCenter: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   iconTile: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
@@ -623,9 +652,9 @@ const styles = StyleSheet.create({
   radioDot: { width: 8, height: 8, borderRadius: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60, paddingHorizontal: space.lg, paddingVertical: space.md },
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  chip: { minHeight: 40, paddingHorizontal: space.lg, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  chip: { minHeight: 44, paddingHorizontal: space.lg, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   segment: { flexDirection: 'row', borderRadius: radius.pill, padding: 4, gap: 4 },
-  segItem: { flex: 1, minHeight: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  segItem: { flex: 1, minHeight: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.xs, paddingHorizontal: 7, paddingVertical: 3, alignSelf: 'flex-start' },
   notice: { flexDirection: 'row', gap: space.md, borderRadius: radius.md, padding: space.md, paddingRight: space.lg, alignItems: 'flex-start' },
   listCard: { borderRadius: radius.lg, overflow: 'hidden' },

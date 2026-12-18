@@ -1,76 +1,75 @@
-import {
-  ArrowDown,
-  ArrowLeftRight,
-  ArrowRight,
-  ArrowUp,
-  ArrowUpDown,
-  BatteryFull,
-  Bell,
-  CalendarDays,
-  Camera,
-  ChartPie,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Circle,
-  CircleAlert,
-  CircleArrowDown,
-  CircleCheck,
-  CircleUserRound,
-  Clock,
-  Cloud,
-  CloudDownload,
-  Coffee,
-  Copy,
-  CreditCard,
-  Download,
-  Fingerprint,
-  Settings,
-  Gauge,
-  LayoutGrid,
-  Gift,
-  Globe,
-  Headset,
-  Info,
-  KeyRound,
-  Leaf,
-  Lightbulb,
-  LifeBuoy,
-  Lock,
-  LogOut,
-  type LucideIcon,
-  Mail,
-  MessageSquareMore,
-  MessagesSquare,
-  Microchip,
-  PackageCheck,
-  Phone,
-  Plane,
-  Plus,
-  QrCode,
-  RefreshCw,
-  Repeat,
-  ScanBarcode,
-  ScanFace,
-  Share,
-  ShoppingBag,
-  Signal,
-  SlidersHorizontal,
-  Smartphone,
-  Sparkle,
-  Star,
-  Tag,
-  Ticket,
-  Trash2,
-  Truck,
-  Undo2,
-  User,
-  Users,
-  Wallet,
-  Wifi,
-  X,
-  Zap,
-} from 'lucide-react-native';
+// One import per icon: the package's barrel would pull every icon (2 MB+) into the web bundle.
+import ArrowDown from 'lucide-react-native/icons/arrow-down';
+import ArrowLeftRight from 'lucide-react-native/icons/arrow-left-right';
+import ArrowRight from 'lucide-react-native/icons/arrow-right';
+import ArrowUp from 'lucide-react-native/icons/arrow-up';
+import ArrowUpDown from 'lucide-react-native/icons/arrow-up-down';
+import BatteryFull from 'lucide-react-native/icons/battery-full';
+import Bell from 'lucide-react-native/icons/bell';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import Camera from 'lucide-react-native/icons/camera';
+import ChartPie from 'lucide-react-native/icons/chart-pie';
+import Check from 'lucide-react-native/icons/check';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import Circle from 'lucide-react-native/icons/circle';
+import CircleAlert from 'lucide-react-native/icons/circle-exclamation-point';
+import CircleArrowDown from 'lucide-react-native/icons/circle-arrow-down';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import CircleUserRound from 'lucide-react-native/icons/circle-user-round';
+import Clock from 'lucide-react-native/icons/clock';
+import Cloud from 'lucide-react-native/icons/cloud';
+import CloudDownload from 'lucide-react-native/icons/cloud-download';
+import Coffee from 'lucide-react-native/icons/coffee';
+import Copy from 'lucide-react-native/icons/copy';
+import CreditCard from 'lucide-react-native/icons/credit-card';
+import Download from 'lucide-react-native/icons/download';
+import Fingerprint from 'lucide-react-native/icons/fingerprint-pattern';
+import Settings from 'lucide-react-native/icons/settings';
+import Gauge from 'lucide-react-native/icons/gauge';
+import LayoutGrid from 'lucide-react-native/icons/layout-grid';
+import Gift from 'lucide-react-native/icons/gift';
+import Globe from 'lucide-react-native/icons/globe';
+import Headset from 'lucide-react-native/icons/headset';
+import Info from 'lucide-react-native/icons/info';
+import KeyRound from 'lucide-react-native/icons/key-round';
+import Leaf from 'lucide-react-native/icons/leaf';
+import Lightbulb from 'lucide-react-native/icons/lightbulb';
+import LifeBuoy from 'lucide-react-native/icons/life-buoy';
+import Lock from 'lucide-react-native/icons/lock';
+import LogOut from 'lucide-react-native/icons/log-out';
+import type { LucideIcon } from 'lucide-react-native';
+import Mail from 'lucide-react-native/icons/mail';
+import MessageSquareMore from 'lucide-react-native/icons/message-square-more';
+import MessagesSquare from 'lucide-react-native/icons/messages-square';
+import Microchip from 'lucide-react-native/icons/microchip';
+import PackageCheck from 'lucide-react-native/icons/package-check';
+import Phone from 'lucide-react-native/icons/phone';
+import Plane from 'lucide-react-native/icons/plane';
+import Plus from 'lucide-react-native/icons/plus';
+import QrCode from 'lucide-react-native/icons/qr-code';
+import RefreshCw from 'lucide-react-native/icons/refresh-cw';
+import Repeat from 'lucide-react-native/icons/repeat';
+import ScanBarcode from 'lucide-react-native/icons/scan-barcode';
+import ScanFace from 'lucide-react-native/icons/scan-face';
+import Share from 'lucide-react-native/icons/share';
+import ShoppingBag from 'lucide-react-native/icons/shopping-bag';
+import Signal from 'lucide-react-native/icons/signal';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
+import Smartphone from 'lucide-react-native/icons/smartphone';
+import Sparkle from 'lucide-react-native/icons/sparkle';
+import Star from 'lucide-react-native/icons/star';
+import Tag from 'lucide-react-native/icons/tag';
+import Ticket from 'lucide-react-native/icons/ticket';
+import Trash2 from 'lucide-react-native/icons/trash';
+import Truck from 'lucide-react-native/icons/truck';
+import Undo2 from 'lucide-react-native/icons/undo-2';
+import User from 'lucide-react-native/icons/user';
+import Users from 'lucide-react-native/icons/users';
+import Wallet from 'lucide-react-native/icons/wallet';
+import Wifi from 'lucide-react-native/icons/wifi';
+import X from 'lucide-react-native/icons/x';
+import Zap from 'lucide-react-native/icons/zap';
 
 import { Platform } from 'react-native';
 

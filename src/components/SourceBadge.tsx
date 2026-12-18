@@ -44,18 +44,18 @@ export function SourceBadge() {
       <Pressable
         onPress={() => setOpen(true)}
         disabled={checking}
-        hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel={t('Data source: {label}', { label })}
         accessibilityHint={t('Shows where this data comes from')}
-        style={(s: { pressed: boolean; hovered?: boolean }) => [
-          styles.pill,
-          { backgroundColor: s.pressed || s.hovered ? c.lineStrong : c.raised, borderColor: c.line },
-        ]}>
-        <Dot color={dot} pulse={checking} />
-        <Txt v="caption" c="muted" style={{ fontSize: 12 }} numberOfLines={1}>
-          {label}
-        </Txt>
+        style={styles.hit}>
+        {(s: { pressed: boolean; hovered?: boolean }) => (
+          <View style={[styles.pill, { backgroundColor: s.pressed || s.hovered ? c.lineStrong : c.raised, borderColor: c.line }]}>
+            <Dot color={dot} pulse={checking} />
+            <Txt v="caption" c="muted" style={{ fontSize: 12 }} numberOfLines={1}>
+              {label}
+            </Txt>
+          </View>
+        )}
       </Pressable>
       <SourceSheet open={open} onClose={() => setOpen(false)} live={live} reason={reason} />
     </>
@@ -128,6 +128,8 @@ function SourceSheet({ open, onClose, live, reason }: { open: boolean; onClose: 
 }
 
 const styles = StyleSheet.create({
+  // A 44 px tall hit area around the 28 px pill; the negative margin keeps the header's height.
+  hit: { minHeight: 44, marginVertical: -8, justifyContent: 'center', borderRadius: radius.pill },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',

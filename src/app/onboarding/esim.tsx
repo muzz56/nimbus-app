@@ -145,7 +145,13 @@ export default function OrderTracker() {
   const retry = useAction();
   const finished = useRef(false);
   const progress = useSharedValue(saved?.esim?.progress ?? 0);
-  const bar = useAnimatedStyle(() => ({ width: `${progress.value}%` }));
+  // The fill is full width and slides in from the left: transform only, no layout per frame.
+  const [trackW, setTrackW] = useState(0);
+  const bar = useAnimatedStyle(() => ({
+    // Hidden until the track is measured, so it never flashes full.
+    opacity: trackW ? 1 : 0,
+    transform: [{ translateX: -trackW * (1 - progress.value / 100) }],
+  }));
 
   /** Once the line is live: pull the real account, start any number transfer, then celebrate. */
   const finish = useCallback(() => {
@@ -273,6 +279,7 @@ export default function OrderTracker() {
           {isEsim && order?.esim && !esimFailed ? (
             <View
               style={[styles.track, { backgroundColor: c.line }]}
+              onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}
               accessibilityRole="progressbar"
               accessibilityLabel={t('Install progress')}
               accessibilityValue={{ min: 0, max: 100, now: order.esim.progress }}>
@@ -320,7 +327,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   tile: { width: 56, height: 56, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
   track: { height: 8, borderRadius: 4, overflow: 'hidden' },
-  fill: { height: 8, borderRadius: 4 },
+  fill: { height: 8, width: '100%', borderRadius: 4 },
   stepRow: { flexDirection: 'row', gap: space.md },
   rail: { width: 22, alignItems: 'center' },
   node: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },

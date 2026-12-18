@@ -39,7 +39,12 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
     document.documentElement.style.setProperty('--nb-focus', c.focus);
   }, [c.focus]);
   const framed = width >= 768 && height >= 560;
-  if (!framed) return <View style={{ flex: 1 }}>{children}</View>;
+  if (!framed)
+    return (
+      <View role="main" style={{ flex: 1 }}>
+        {children}
+      </View>
+    );
 
   const scale = Math.min(1, (height - 48) / (H + 24));
   const wide = width >= 1100;
@@ -105,7 +110,9 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
           <View style={[styles.phone, { width: W + 24, height: H + 24, transform: [{ scale }], transformOrigin: 'top left' } as never]}>
             <View style={[styles.screen, { backgroundColor: c.bg }]}>
               <StatusBarMock />
-              <View style={{ flex: 1 }}>{children}</View>
+              <View role="main" style={{ flex: 1 }}>
+                {children}
+              </View>
               <View style={{ height: 22, justifyContent: 'center', alignItems: 'center' }}>
                 <View style={[styles.homeBar, { backgroundColor: c.ink }]} />
               </View>

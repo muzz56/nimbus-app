@@ -77,7 +77,8 @@ export function CardFields({ form }: { form: CardFormState }) {
         error={e('number')}
       />
       <View style={{ flexDirection: 'row', gap: space.md }}>
-        <View style={{ flex: 1 }}>
+        {/* minWidth 0: a web input's intrinsic width would push the CVC field off a 375 px screen. */}
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Field
             label={t('Expiry')}
             value={fields.expiry}
@@ -88,7 +89,7 @@ export function CardFields({ form }: { form: CardFormState }) {
             error={e('expiry')}
           />
         </View>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Field
             label={t('CVC')}
             value={fields.cvc}

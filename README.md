@@ -70,12 +70,20 @@ The full before set is in `docs/screenshots/before/`.
 - **expo-secure-store** for API tokens on a device (local storage on the web), **expo-crypto** for idempotency keys
 - **Zustand** with `persist` and **AsyncStorage**, so the demo state survives reloads
 - **expo-haptics**, **expo-local-authentication**, **expo-camera** and **expo-clipboard**, each with a web fallback
-- **react-native-svg** for the logo and data ring; **Schibsted Grotesk** and **Instrument Sans** via `@expo-google-fonts`; **Lucide** icons (`lucide-react-native`)
+- **react-native-svg** for the logo and data ring; **Schibsted Grotesk** and **Instrument Sans** (`@expo-google-fonts` on a device, subset WOFF2 files on the web); **Lucide** icons (`lucide-react-native`, one import per icon)
 - A small i18n layer, with English and French (`src/i18n`)
 
 Every native API has a web fallback: haptics do nothing on the web, the biometric prompt is simulated, the SIM scanner becomes a text field (`SimScanner.web.tsx`), and the phone frame exists only on the web (`DeviceFrame.web.tsx`). Sheets and toasts render through a small portal so they stay inside the phone frame.
 
-Accessibility: every control has a label and role, touch targets are at least 48 pt, the theme is dark by default, and the onboarding progress bar is exposed to screen readers as "Step n of 8".
+Accessibility: every control has a label and role, touch targets are at least 44 px, the theme is dark by default, and the onboarding progress bar is exposed to screen readers as "Step n of 8".
+
+Performance on the web:
+
+- Each icon is imported on its own (`lucide-react-native/icons/<name>`): the package's barrel would add every icon, over 2 MB, to the bundle.
+- The live API client (Apollo, graphql, the generated operations) is a separate chunk, loaded only when the health check says the API is up. The offline demo never downloads it.
+- Fonts are subset to Latin and French as WOFF2 (`scripts/subset-fonts.sh` writes `public/fonts`), preloaded from `index.html` with `font-display: swap`.
+- Animations move only transform and opacity (the welcome dots' width is the one exception: three 8 px dots). Repeating animations stop under Reduce Motion.
+- Lists are short (at most a few dozen rows), so they render in a `ScrollView` rather than a virtualised list.
 
 ## Architecture
 

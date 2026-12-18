@@ -31,6 +31,13 @@ const meta = [
 ].join("");
 if (!html.includes("name=\"description\"")) html = html.replace("</head>", meta + "</head>");
 html = html.replace("<body>", "<body style=\"background:#151312\">");
+// Fonts: preload the WOFF2 subsets so they download alongside the JS (useAppFonts.web.ts
+// sees the declarations below and skips adding its own).
+const fams = ["SchibstedGrotesk_700Bold", "InstrumentSans_400Regular", "InstrumentSans_500Medium", "InstrumentSans_600SemiBold", "InstrumentSans_700Bold"];
+const font = (f) => `/nimbus-app/fonts/${f}.woff2`;
+const preload = fams.map((f) => `<link rel="preload" href="${font(f)}" as="font" type="font/woff2" crossorigin>`).join("");
+const faces = fams.map((f) => `@font-face{font-family:"${f}";src:url("${font(f)}") format("woff2");font-display:swap}`).join("");
+if (!html.includes("nimbus-fonts")) html = html.replace("</head>", `${preload}<style id="nimbus-fonts">${faces}</style></head>`);
 fs.writeFileSync(f, html);
 '
 

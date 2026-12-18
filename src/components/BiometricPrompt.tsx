@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
 import { useT } from '@/i18n';
 import { authenticate } from '@/lib/biometrics';
@@ -67,7 +67,7 @@ function SimulatedFaceId({
   useEffect(() => {
     if (!open) return;
     scan.value = 0;
-    scan.value = withRepeat(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) }), -1, true);
+    scan.value = withRepeat(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad), reduceMotion: ReduceMotion.System }), -1, true);
     const a = setTimeout(() => setState('ok'), 1600);
     const b = setTimeout(() => onDone(true), 2300);
     return () => {

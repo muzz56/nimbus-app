@@ -1,10 +1,3 @@
-import {
-  InstrumentSans_400Regular,
-  InstrumentSans_500Medium,
-  InstrumentSans_600SemiBold,
-  InstrumentSans_700Bold,
-} from '@expo-google-fonts/instrument-sans';
-import { SchibstedGrotesk_700Bold, SchibstedGrotesk_800ExtraBold, useFonts } from '@expo-google-fonts/schibsted-grotesk';
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -19,6 +12,7 @@ import { toast, ToastHost } from '@/components/Toast';
 import { sessionEndedMessage, useDataSource, useSessionEnd, warmSource } from '@/data';
 import { endLiveSession, guardSession } from '@/data/session';
 import { translate } from '@/i18n';
+import { useAppFonts } from '@/lib/useAppFonts';
 import { useApp, useHydrated } from '@/store/app';
 import { useColors, useScheme } from '@/theme';
 
@@ -27,18 +21,11 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 warmSource();
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
-    SchibstedGrotesk_700Bold,
-    SchibstedGrotesk_800ExtraBold,
-    InstrumentSans_400Regular,
-    InstrumentSans_500Medium,
-    InstrumentSans_600SemiBold,
-    InstrumentSans_700Bold,
-  });
+  const fontsReady = useAppFonts();
   const hydrated = useHydrated();
   const scheme = useScheme();
   const c = useColors();
-  const ready = (fontsLoaded || !!fontError) && hydrated;
+  const ready = fontsReady && hydrated;
   const sourceKind = useDataSource((s) => s.kind);
 
   useEffect(() => {
