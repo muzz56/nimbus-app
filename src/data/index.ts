@@ -76,7 +76,11 @@ const forcedByUrl = () => Platform.OS === 'web' && new URLSearchParams(globalThi
  * web, so the first screen doesn't wait for it. It downloads alongside the health check.
  */
 let apiModule: Promise<typeof import('./api-source')> | null = null;
-const loadApi = () => (apiModule ??= import('./api-source'));
+const loadApi = () =>
+  (apiModule ??= import('./api-source').catch((e) => {
+    apiModule = null; // let a later check try again
+    throw e;
+  }));
 
 async function pick(): Promise<NimbusSource> {
   useDataSource.setState({ status: 'checking' });
@@ -87,9 +91,9 @@ async function pick(): Promise<NimbusSource> {
   };
   if (forcedByUrl()) return settle('mock', 'url', mock);
   if (useApp.getState().settings.dataSource === 'mock') return settle('mock', 'setting', mock);
-  const client = loadApi().catch(() => null);
   if (!(await apiIsHealthy())) return settle('mock', 'unreachable', mock);
-  const mod = await client;
+  // Fetched only now, so the 150 KB client never competes with the first screen's chunks.
+  const mod = await loadApi().catch(() => null);
   // The chunk couldn't load (offline mid-start): same as an unreachable API.
   if (!mod) return settle('mock', 'unreachable', mock);
   return settle('api', 'live', (api ??= mod.apiSource(API_URL, markSessionEnded)));

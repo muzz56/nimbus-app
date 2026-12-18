@@ -38,6 +38,13 @@ const font = (f) => `/nimbus-app/fonts/${f}.woff2`;
 const preload = fams.map((f) => `<link rel="preload" href="${font(f)}" as="font" type="font/woff2" crossorigin>`).join("");
 const faces = fams.map((f) => `@font-face{font-family:"${f}";src:url("${font(f)}") format("woff2");font-display:swap}`).join("");
 if (!html.includes("nimbus-fonts")) html = html.replace("</head>", `${preload}<style id="nimbus-fonts">${faces}</style></head>`);
+// Every route needs the root layout chunk, but the entry script only asks for it once it
+// has run. Preload it so it downloads alongside the entry. It is the _layout chunk that
+// carries the font loader (the "nimbus-fonts" id from useAppFonts.web.ts).
+const js = "dist/_expo/static/js/web";
+const root = fs.readdirSync(js).find((n) => /^_layout-[0-9a-f]+\.js$/.test(n) && fs.readFileSync(`${js}/${n}`, "utf8").includes("nimbus-fonts"));
+if (!root) console.warn("build-web: root layout chunk not found, not preloaded");
+else if (!html.includes(root)) html = html.replace("</head>", `<link rel="preload" href="/nimbus-app/_expo/static/js/web/${root}" as="script"></head>`);
 fs.writeFileSync(f, html);
 '
 
