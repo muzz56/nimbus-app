@@ -3,10 +3,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DeviceFrame } from '@/components/DeviceFrame';
+import { GestureRoot } from '@/components/GestureRoot';
 import { PortalHost } from '@/components/Portal';
 import { toast, ToastHost } from '@/components/Toast';
 import { sessionEndedMessage, useDataSource, useSessionEnd, warmSource } from '@/data';
@@ -56,7 +56,7 @@ export default function RootLayout() {
 
   const nav = scheme === 'dark' ? DarkTheme : DefaultTheme;
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: c.bg }}>
+    <GestureRoot style={{ flex: 1, backgroundColor: c.bg }}>
       <SafeAreaProvider>
         <ThemeProvider
           value={{ ...nav, colors: { ...nav.colors, background: c.bg, card: c.surface, text: c.ink, border: c.line, primary: c.brand } }}>
@@ -78,6 +78,6 @@ export default function RootLayout() {
           </DeviceFrame>
         </ThemeProvider>
       </SafeAreaProvider>
-    </GestureHandlerRootView>
+    </GestureRoot>
   );
 }

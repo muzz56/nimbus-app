@@ -65,7 +65,7 @@ The full before set is in `docs/screenshots/before/`.
 - **Expo SDK 58** with **Expo Router** (file-based routes in `src/app`) and **TypeScript**
 - **React Native 0.88** and **react-native-web** for the browser build
 - **Reanimated 4** for the carousel, data ring, sheets and the activation celebration (which respects Reduce Motion)
-- **Gesture Handler** for the swipeable carousel
+- **Gesture Handler** as the gesture root on iOS and Android (the web uses a plain view)
 - **Apollo Client** with **graphql-sse** for the live API, and typed operations from **GraphQL Code Generator** (`src/graphql` → `src/gql`)
 - **expo-secure-store** for API tokens on a device (local storage on the web), **expo-crypto** for idempotency keys
 - **Zustand** with `persist` and **AsyncStorage**, so the demo state survives reloads
@@ -81,6 +81,7 @@ Performance on the web:
 
 - Each icon is imported on its own (`lucide-react-native/icons/<name>`): the package's barrel would add every icon, over 2 MB, to the bundle.
 - The live API client (Apollo, graphql, the generated operations) is a separate chunk, loaded only when the health check says the API is up. The offline demo never downloads it.
+- The root layout chunk is preloaded from `index.html`, so it downloads alongside the entry script, and Gesture Handler stays out of the web bundle.
 - Fonts are subset to Latin and French as WOFF2 (`scripts/subset-fonts.sh` writes `public/fonts`), preloaded from `index.html` with `font-display: swap`.
 - Animations move only transform and opacity (the welcome dots' width is the one exception: three 8 px dots). Repeating animations stop under Reduce Motion.
 - Lists are short (at most a few dozen rows), so they render in a `ScrollView` rather than a virtualised list.
