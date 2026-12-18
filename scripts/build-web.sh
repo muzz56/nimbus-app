@@ -31,18 +31,12 @@ const meta = [
 ].join("");
 if (!html.includes("name=\"description\"")) html = html.replace("</head>", meta + "</head>");
 html = html.replace("<body>", "<body style=\"background:#151312\">");
-// Fonts: preload the WOFF2 subsets so they download alongside the JS (useAppFonts.web.ts
-// sees the declarations below and skips adding its own).
-const fams = ["SchibstedGrotesk_700Bold", "InstrumentSans_400Regular", "InstrumentSans_500Medium", "InstrumentSans_600SemiBold", "InstrumentSans_700Bold"];
-const font = (f) => `/nimbus-app/fonts/${f}.woff2`;
-const preload = fams.map((f) => `<link rel="preload" href="${font(f)}" as="font" type="font/woff2" crossorigin>`).join("");
-const faces = fams.map((f) => `@font-face{font-family:"${f}";src:url("${font(f)}") format("woff2");font-display:swap}`).join("");
-if (!html.includes("nimbus-fonts")) html = html.replace("</head>", `${preload}<style id="nimbus-fonts">${faces}</style></head>`);
 // Every route needs the root layout chunk, but the entry script only asks for it once it
 // has run. Preload it so it downloads alongside the entry. It is the _layout chunk that
-// carries the font loader (the "nimbus-fonts" id from useAppFonts.web.ts).
+// carries the root providers (it mentions "SafeAreaProvider" or "PortalHost"); the tabs
+// layout chunk mentions neither.
 const js = "dist/_expo/static/js/web";
-const root = fs.readdirSync(js).find((n) => /^_layout-[0-9a-f]+\.js$/.test(n) && fs.readFileSync(`${js}/${n}`, "utf8").includes("nimbus-fonts"));
+const root = fs.readdirSync(js).find((n) => /^_layout-[0-9a-f]+\.js$/.test(n) && /SafeAreaProvider|PortalHost/.test(fs.readFileSync(`${js}/${n}`, "utf8")));
 if (!root) console.warn("build-web: root layout chunk not found, not preloaded");
 else if (!html.includes(root)) html = html.replace("</head>", `<link rel="preload" href="/nimbus-app/_expo/static/js/web/${root}" as="script"></head>`);
 fs.writeFileSync(f, html);

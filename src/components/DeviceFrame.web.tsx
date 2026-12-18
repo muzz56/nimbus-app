@@ -64,7 +64,7 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
           <View style={styles.intro}>
             <Lockup height={26} markColor={p.brand} wordColor={p.ink} />
             <View style={{ gap: space.md, marginTop: space.x3 }}>
-              <Txt v="caption" style={{ color: p.brand, fontFamily: fonts.semibold, letterSpacing: 0.4 }}>
+              <Txt v="caption" style={{ color: p.brand, ...fonts.semibold, letterSpacing: 0.4 }}>
                 {t('React Native · Expo · iOS, Android and web')}
               </Txt>
               <Txt v="display" style={{ color: p.ink, fontSize: 44, lineHeight: 48, letterSpacing: -1.5 }}>
@@ -106,7 +106,7 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
                 accessibilityLabel={t('View the source on GitHub')}
                 onPress={() => Linking.openURL(REPO)}
                 style={(s: { pressed: boolean; hovered?: boolean }) => [styles.link, (s.hovered || s.pressed) && { backgroundColor: p.raised }]}>
-                <Txt v="caption" style={{ color: p.ink, fontFamily: fonts.semibold }}>
+                <Txt v="caption" style={{ color: p.ink, ...fonts.semibold }}>
                   {t('Source on GitHub')}
                 </Txt>
                 <Icon name="arrow-forward" size={14} c="muted" />
@@ -141,7 +141,7 @@ function StatusBarMock() {
   const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/, '');
   return (
     <View style={styles.status} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Txt v="label" tabular style={{ fontFamily: fonts.semibold, fontSize: 15 }}>
+      <Txt v="label" tabular style={{ ...fonts.semibold, fontSize: 15 }}>
         {time}
       </Txt>
       <View style={styles.island} />

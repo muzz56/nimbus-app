@@ -248,7 +248,7 @@ function GlanceVignette() {
       ].map((u) => (
         <View key={u.label} style={{ gap: 6 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Txt v="small" style={{ fontFamily: fonts.medium }}>
+            <Txt v="small" style={{ ...fonts.medium }}>
               {u.label}
             </Txt>
             <Txt v="small" c="muted" tabular>

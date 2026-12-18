@@ -104,24 +104,43 @@ export const GUTTER = 20;
 /** Minimum touch target (WCAG 2.5.5 / platform guidelines). */
 export const TOUCH = 48;
 
+/**
+ * Motion: short, stiff springs that settle without a long bounce, like platform UI.
+ * `press` is the scale-down on touch; `snap` moves sheets, indicators and headers.
+ */
 export const motion = {
   fast: 120,
   base: 180,
   slow: 250,
-  spring: { damping: 22, stiffness: 260, mass: 0.9 },
+  spring: { damping: 26, stiffness: 420, mass: 0.8 },
+  snap: { damping: 30, stiffness: 380, mass: 0.9 },
+  press: { damping: 22, stiffness: 600, mass: 0.6 },
+  pressScale: 0.96,
 } as const;
 
+/**
+ * The system font: SF on Apple devices, Roboto on Android, Segoe UI on Windows. Nothing to
+ * download, and it reads as part of the phone. Native platforms pick the family from the
+ * weight; the web gets the same faces through the stack below.
+ */
+const SYSTEM = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+const face = (fontWeight: '400' | '500' | '600' | '700' | '800') =>
+  Platform.select({ web: { fontFamily: SYSTEM, fontWeight }, default: { fontWeight } }) as { fontFamily?: string; fontWeight: typeof fontWeight };
+
 export const fonts = {
-  display: 'SchibstedGrotesk_700Bold',
-  regular: 'InstrumentSans_400Regular',
-  medium: 'InstrumentSans_500Medium',
-  semibold: 'InstrumentSans_600SemiBold',
-  bold: 'InstrumentSans_700Bold',
-  mono: Platform.select({
-    ios: 'Menlo',
-    android: 'monospace',
-    default: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-  }) as string,
+  display: face('700'),
+  heavy: face('800'),
+  regular: face('400'),
+  medium: face('500'),
+  semibold: face('600'),
+  bold: face('700'),
+  mono: {
+    fontFamily: Platform.select({
+      ios: 'Menlo',
+      android: 'monospace',
+      default: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+    }) as string,
+  },
 };
 
 /** Light-mode elevation. Dark mode separates layers with surface steps and hairlines instead. */

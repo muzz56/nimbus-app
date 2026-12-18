@@ -7,10 +7,11 @@ import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
 import { Amount, Badge, Button, Card, ListCard, Notice, Row, Section, SyncNotice } from '@/components/ui';
 import { planById } from '@/data/catalog';
+import { refreshAccount } from '@/data/session';
 import { useLang, useT } from '@/i18n';
 import { daysUntil, fmtDate, fmtMoney, fmtPhone } from '@/lib/format';
 import { useApp, usePlan } from '@/store/app';
-import { space, useColors } from '@/theme';
+import { fonts, space, useColors } from '@/theme';
 
 const HOTSPOT: Record<string, number> = { drizzle: 5, breeze: 10, gale: 25, storm: 50 };
 
@@ -19,6 +20,9 @@ function greeting(hour: number) {
   if (hour < 18) return 'Good afternoon, {name}';
   return 'Good evening, {name}';
 }
+
+/** Pull to refresh: re-reads the live account, and always shows the spinner long enough to see. */
+const pullRefresh = () => Promise.all([refreshAccount(), new Promise((r) => setTimeout(r, 600))]);
 
 export default function Subscription() {
   const t = useT();
@@ -36,7 +40,7 @@ export default function Subscription() {
   const first = user?.name.split(' ')[0] ?? '';
 
   return (
-    <Screen tab>
+    <Screen tab headerTitle={t('Plan')} onRefresh={pullRefresh}>
       <SyncNotice />
       <View style={{ gap: 2 }}>
         <Txt v="small" c="muted" tabular>
@@ -103,7 +107,7 @@ export default function Subscription() {
             <Txt v="small" c="muted">
               {t('Talk and text')}
             </Txt>
-            <Txt v="small" style={{ fontFamily: 'InstrumentSans_600SemiBold' }}>
+            <Txt v="small" style={{ ...fonts.semibold }}>
               {t('Unlimited')}
             </Txt>
           </View>
@@ -112,7 +116,7 @@ export default function Subscription() {
               <Txt v="small" c="muted">
                 {t('Bonus data')}
               </Txt>
-              <Txt v="small" tabular c="success" style={{ fontFamily: 'InstrumentSans_600SemiBold' }}>
+              <Txt v="small" tabular c="success" style={{ ...fonts.semibold }}>
                 +{usage.bonusData} GB
               </Txt>
             </View>

@@ -69,7 +69,7 @@ export default function ChangePlan() {
 
   return (
     <Screen
-      back
+      sheet
       title={t('Change plan')}
       subtitle={t('Switch now and we credit the unused days, or switch at renewal.')}
       footer={

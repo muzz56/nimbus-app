@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  hidden: { position: 'absolute', opacity: 0, height: 1, width: 1, fontFamily: fonts.regular },
+  hidden: { position: 'absolute', opacity: 0, height: 1, width: 1, ...fonts.regular },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   demo: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md },
 });

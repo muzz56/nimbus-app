@@ -24,9 +24,19 @@ Fictional brand and data. Built with AI-assisted engineering (Claude Code).
 
 ## Design
 
-Nimbus has its own brand: **Flare** coral (`#FF5A36`) as the one brand colour, a deep ink secondary, warm **Ash** neutrals (warm charcoal in dark mode, warm white in light), and semantic colours tuned for AA contrast in both themes. Dark and light are designed separately rather than inverted. Headings use **Schibsted Grotesk** with tight tracking, body text uses **Instrument Sans** with tabular figures for money and data, and icons are **Lucide** at a 1.75 stroke. The logo is a geometric "signal cloud": a cloud cut into four signal bars. All tokens live in one place (`src/theme/tokens.ts`).
+Nimbus has its own brand: **Flare** coral (`#FF5A36`) as the one brand colour, a deep ink secondary, warm **Ash** neutrals (warm charcoal in dark mode, warm white in light), and semantic colours tuned for AA contrast in both themes. Dark and light are designed separately rather than inverted. Text uses the platform's own system font (San Francisco on iOS, Roboto on Android, the system UI font on the web) with heavy, tightly tracked large titles and tabular figures for money and data, and icons are **Lucide** at a 1.75 stroke. The logo is a geometric "signal cloud": a cloud cut into four signal bars. All tokens live in one place (`src/theme/tokens.ts`).
 
-Every screen has its states designed: loading skeletons, empty states, inline errors, success, disabled and offline. Every list action can be undone from a toast. Motion runs 120–250 ms and respects Reduce Motion. Each screen has one primary action, and every touch target is at least 44 pt.
+The component language is "native-feeling mobile": the app should feel like a polished iOS or Android app, not a website.
+
+- **Navigation:** each screen opens with a large title that collapses into a compact header as you scroll, with a hairline that appears once content slides under it. The bottom tab bar has a soft pill behind the active tab that springs between tabs.
+- **Sheets:** top-up, change plan and add-ons open as bottom sheets with a drag handle. They snap between a tall and a medium height, close with a downward drag or flick, and the handle is also a button that switches height. Smaller pickers use a sheet that fits its content.
+- **Lists:** settings-style groups in 20 px rounded cards, with inset hairlines between rows. Items in the cart swipe left to reveal Remove (a long swipe removes straight away, and every removal can be undone). The Plan screen has pull to refresh.
+- **Press feedback:** buttons, choices, chips and tabs scale down slightly while pressed, with haptics on a device.
+- **Motion:** stiff, short springs with no long bounces, run by Reanimated on the UI thread. Every spring respects Reduce Motion.
+
+Every gesture has an alternative: the sheet handle and Close button, the swipe row's Remove button (reached by Tab, or through the row's actions menu with a screen reader), and Escape to close a sheet on the web.
+
+Every screen has its states designed: loading skeletons, empty states, inline errors, success, disabled and offline. Every list action can be undone from a toast. Each screen has one primary action, and every touch target is at least 44 pt.
 
 ![Nimbus brand sheet: colours, type, logo and components](docs/brand-sheet.png)
 
@@ -64,13 +74,13 @@ The full before set is in `docs/screenshots/before/`.
 
 - **Expo SDK 58** with **Expo Router** (file-based routes in `src/app`) and **TypeScript**
 - **React Native 0.88** and **react-native-web** for the browser build
-- **Reanimated 4** for the carousel, data ring, sheets and the activation celebration (which respects Reduce Motion)
+- **Reanimated 4** for the collapsing headers, tab indicator, sheets, swipe rows, press feedback, carousel, data ring and the activation celebration (all of which respect Reduce Motion)
 - **Gesture Handler** as the gesture root on iOS and Android (the web uses a plain view)
 - **Apollo Client** with **graphql-sse** for the live API, and typed operations from **GraphQL Code Generator** (`src/graphql` → `src/gql`)
 - **expo-secure-store** for API tokens on a device (local storage on the web), **expo-crypto** for idempotency keys
 - **Zustand** with `persist` and **AsyncStorage**, so the demo state survives reloads
 - **expo-haptics**, **expo-local-authentication**, **expo-camera** and **expo-clipboard**, each with a web fallback
-- **react-native-svg** for the logo and data ring; **Schibsted Grotesk** and **Instrument Sans** (`@expo-google-fonts` on a device, subset WOFF2 files on the web); **Lucide** icons (`lucide-react-native`, one import per icon)
+- **react-native-svg** for the logo and data ring; the system font stack, so there are no font files to load; **Lucide** icons (`lucide-react-native`, one import per icon)
 - A small i18n layer, with English and French (`src/i18n`)
 
 Every native API has a web fallback: haptics do nothing on the web, the biometric prompt is simulated, the SIM scanner becomes a text field (`SimScanner.web.tsx`), and the phone frame exists only on the web (`DeviceFrame.web.tsx`). Sheets and toasts render through a small portal so they stay inside the phone frame.
@@ -82,7 +92,8 @@ Performance on the web:
 - Each icon is imported on its own (`lucide-react-native/icons/<name>`): the package's barrel would add every icon, over 2 MB, to the bundle.
 - The live API client (Apollo, graphql, the generated operations) is a separate chunk, loaded only when the health check says the API is up. The offline demo never downloads it.
 - The root layout chunk is preloaded from `index.html`, so it downloads alongside the entry script, and Gesture Handler stays out of the web bundle.
-- Fonts are subset to Latin and French as WOFF2 (`scripts/subset-fonts.sh` writes `public/fonts`), preloaded from `index.html` with `font-display: swap`.
+- Text uses the system font, so no font files are downloaded and nothing shifts when fonts load.
+- On the web, pull to refresh is driven by passive touch listeners and a transform, and the sheets and swipe rows use React Native's built-in responder system, so no gesture library ships in the web bundle.
 - Animations move only transform and opacity (the welcome dots' width is the one exception: three 8 px dots). Repeating animations stop under Reduce Motion.
 - Lists are short (at most a few dozen rows), so they render in a `ScrollView` rather than a virtualised list.
 

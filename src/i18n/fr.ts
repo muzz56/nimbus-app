@@ -831,4 +831,9 @@ export const fr: Record<string, string> = {
   'Paid in full': 'Payé en entier',
   'Since {date}': 'Depuis le {date}',
   'Jo · new customer': 'Jo · nouveau client',
+  'In your cart': 'Dans votre panier',
+  'Remove {name}': 'Retirer {name}',
+  'Swipe an item left to remove it.': 'Glissez un article vers la gauche pour le retirer.',
+  'Resize sheet': 'Redimensionner le panneau',
+  'Refreshing': 'Actualisation',
 };

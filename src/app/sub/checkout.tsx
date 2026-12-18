@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
+import { SwipeRow } from '@/components/SwipeRow';
 import { toast } from '@/components/Toast';
 import { Txt } from '@/components/Txt';
-import { Button, Choice, Notice, OrderSummary, Section } from '@/components/ui';
+import { Button, Choice, ListCard, Notice, OrderSummary, Section } from '@/components/ui';
 import { ADD_ONS } from '@/data/catalog';
 import { useT } from '@/i18n';
 import { ApiError, chargeCard } from '@/lib/api';
@@ -24,6 +25,12 @@ export default function Checkout() {
   const [method, setMethod] = useState<'balance' | 'card'>(balance >= total ? 'balance' : 'card');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const remove = (id: string, name: string) => {
+    const before = cart;
+    set({ cart: cart.filter((x) => x !== id) });
+    toast(t('Removed {name}', { name }), 'ok', { label: t('Undo'), onPress: () => set({ cart: before }) });
+  };
 
   const pay = async () => {
     setBusy(true);
@@ -65,6 +72,26 @@ export default function Checkout() {
       back
       title={t('Checkout')}
       footer={<Button label={t('Pay {total}', { total: fmtMoney(total) })} icon="lock-closed" loading={busy} onPress={pay} />}>
+      <Section title={t('In your cart')}>
+        <ListCard>
+          {items.map((a, i) => (
+            <SwipeRow
+              key={a.id}
+              last={i === items.length - 1}
+              actionLabel={t('Remove')}
+              actionA11yLabel={t('Remove {name}', { name: t(a.name) })}
+              onAction={() => remove(a.id, t(a.name))}>
+              <View style={{ flex: 1 }}>
+                <Txt v="h3">{t(a.name)}</Txt>
+              </View>
+              <Txt v="num">{fmtMoney(a.price)}</Txt>
+            </SwipeRow>
+          ))}
+        </ListCard>
+        <Txt v="caption" c="subtle" style={{ paddingHorizontal: space.xs }}>
+          {t('Swipe an item left to remove it.')}
+        </Txt>
+      </Section>
       <OrderSummary
         lines={[
           ...items.map((a) => ({ label: t(a.name), amount: a.price })),

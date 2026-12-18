@@ -1,12 +1,11 @@
 import { Redirect, Tabs } from 'expo-router';
 import { useEffect } from 'react';
-import { View } from 'react-native';
-
 import { Icon } from '@/components/Icon';
+import { TabBar } from '@/components/TabBar';
 import { refreshAccount } from '@/data/session';
 import { useT } from '@/i18n';
 import { useApp } from '@/store/app';
-import { fonts, useColors } from '@/theme';
+import { useColors } from '@/theme';
 
 const TABS = [
   { name: 'subscription', title: 'Plan', a11y: 'Subscription', icon: 'pie-chart' },
@@ -26,16 +25,7 @@ export default function TabLayout() {
   }, []);
   if (!activated || !signedIn) return <Redirect href="/" />;
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: c.ink,
-        tabBarInactiveTintColor: c.subtle,
-        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line, minHeight: 64, paddingTop: 6 },
-        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11, marginTop: 2 },
-        tabBarItemStyle: { minHeight: 52, paddingHorizontal: 0 },
-        sceneStyle: { backgroundColor: c.bg },
-      }}>
+    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.bg } }}>
       {TABS.map((tab) => (
         <Tabs.Screen
           key={tab.name}
@@ -43,19 +33,7 @@ export default function TabLayout() {
           options={{
             title: t(tab.title),
             tabBarAccessibilityLabel: t(tab.a11y),
-            tabBarIcon: ({ focused }) => (
-              <View
-                style={{
-                  width: 52,
-                  height: 30,
-                  borderRadius: 15,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: focused ? c.brandSoft : 'transparent',
-                }}>
-                <Icon name={tab.icon} size={22} c={focused ? 'brandText' : 'subtle'} stroke={focused ? 2.25 : 1.75} />
-              </View>
-            ),
+            tabBarIcon: ({ focused }) => <Icon name={tab.icon} size={22} c={focused ? 'brandText' : 'subtle'} stroke={focused ? 2.25 : 1.75} />,
           }}
         />
       ))}

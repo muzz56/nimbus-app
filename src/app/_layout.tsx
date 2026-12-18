@@ -12,7 +12,6 @@ import { toast, ToastHost } from '@/components/Toast';
 import { sessionEndedMessage, useDataSource, useSessionEnd, warmSource } from '@/data';
 import { endLiveSession, guardSession } from '@/data/session';
 import { translate } from '@/i18n';
-import { useAppFonts } from '@/lib/useAppFonts';
 import { useApp, useHydrated } from '@/store/app';
 import { useColors, useScheme } from '@/theme';
 
@@ -20,12 +19,14 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 // Start the API health check right away, in parallel with fonts and storage.
 warmSource();
 
+const SHEET_ROUTES = ['pay/add-funds', 'sub/change-plan', 'sub/shop'];
+const SHEET_OPTIONS = { presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } } as const;
+
 export default function RootLayout() {
-  const fontsReady = useAppFonts();
   const hydrated = useHydrated();
   const scheme = useScheme();
   const c = useColors();
-  const ready = fontsReady && hydrated;
+  const ready = hydrated;
   const sourceKind = useDataSource((s) => s.kind);
 
   useEffect(() => {
@@ -69,6 +70,10 @@ export default function RootLayout() {
                   <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
                   <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
                   <Stack.Screen name="onboarding/activated" options={{ animation: 'fade', gestureEnabled: false }} />
+                  {/* Shown as bottom sheets over the screen they open from (Screen's `sheet`). */}
+                  {SHEET_ROUTES.map((name) => (
+                    <Stack.Screen key={name} name={name} options={SHEET_OPTIONS} />
+                  ))}
                 </Stack>
               ) : (
                 <View style={{ flex: 1, backgroundColor: c.bg }} />

@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useLang, useT } from '@/i18n';
 import { fmtDate, fmtMoney, fmtRelative } from '@/lib/format';
 import type { Tx } from '@/store/app';
-import { space, useColors } from '@/theme';
+import { fonts, space, useColors } from '@/theme';
 
 import { Icon } from './Icon';
 import { Txt } from './Txt';
@@ -49,7 +49,7 @@ export function TxList({ txs: raw }: { txs: Tx[] }) {
               <Icon name={iconFor(tx)} size={18} c={credit ? 'success' : 'ink'} />
             </View>
             <View style={{ flex: 1, gap: 1 }}>
-              <Txt v="body" numberOfLines={1} style={{ fontFamily: 'InstrumentSans_500Medium' }}>
+              <Txt v="body" numberOfLines={1} style={{ ...fonts.medium }}>
                 {t(tx.label)}
               </Txt>
               <Txt v="small" c="subtle" numberOfLines={1}>

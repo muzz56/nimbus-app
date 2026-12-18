@@ -11,7 +11,7 @@ import { ADD_ONS, type AddOnCategory } from '@/data/catalog';
 import { useT } from '@/i18n';
 import { fmtMoney } from '@/lib/format';
 import { useApp } from '@/store/app';
-import { space, useColors } from '@/theme';
+import { fonts, space, useColors } from '@/theme';
 
 const ICON: Record<AddOnCategory, string> = { data: 'cellular-outline', travel: 'airplane-outline', calling: 'globe-outline' };
 
@@ -43,7 +43,7 @@ export default function Shop() {
 
   return (
     <Screen
-      back
+      sheet
       title={t('Shop add-ons')}
       subtitle={t('Add-ons last until your next renewal.')}
       footer={
@@ -97,7 +97,7 @@ export default function Shop() {
                   <Txt v="h3" style={{ flex: 1 }}>
                     {t(a.name)}
                   </Txt>
-                  <Txt v="num" style={{ fontSize: 16, lineHeight: 22, fontFamily: 'InstrumentSans_600SemiBold' }}>
+                  <Txt v="num" style={{ fontSize: 16, lineHeight: 22, ...fonts.semibold }}>
                     {fmtMoney(a.price)}
                   </Txt>
                 </View>

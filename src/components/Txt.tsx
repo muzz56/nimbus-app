@@ -3,23 +3,21 @@ import { Text, type TextProps, type TextStyle } from 'react-native';
 import { fonts, type Palette, useColors } from '@/theme';
 
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
-// The display face spaces badly with tabular figures, so only the text face gets them.
-const DISPLAY = new Set(['amount', 'display', 'title', 'h2']);
 
-/** Type scale from the brand spec. Display face for headings and amounts, text face for everything else. */
+/** Type scale on the system font: a heavy large title, bold headings, regular text. */
 const variants = {
-  amount: { fontFamily: fonts.display, fontSize: 44, lineHeight: 48, letterSpacing: -1.5 },
-  display: { fontFamily: fonts.display, fontSize: 36, lineHeight: 40, letterSpacing: -1.1 },
-  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.7 },
-  h2: { fontFamily: fonts.display, fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
-  h3: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22 },
-  body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24 },
-  small: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
-  label: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 20 },
-  caption: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, letterSpacing: 0.12 },
+  amount: { ...fonts.bold, fontSize: 44, lineHeight: 50, letterSpacing: -1.2, ...TABULAR },
+  display: { ...fonts.heavy, fontSize: 36, lineHeight: 42, letterSpacing: -0.9 },
+  title: { ...fonts.heavy, fontSize: 32, lineHeight: 38, letterSpacing: -0.7 },
+  h2: { ...fonts.bold, fontSize: 20, lineHeight: 25, letterSpacing: -0.3 },
+  h3: { ...fonts.semibold, fontSize: 16, lineHeight: 21, letterSpacing: -0.1 },
+  body: { ...fonts.regular, fontSize: 16, lineHeight: 23 },
+  small: { ...fonts.regular, fontSize: 14, lineHeight: 19 },
+  label: { ...fonts.semibold, fontSize: 14, lineHeight: 19 },
+  caption: { ...fonts.medium, fontSize: 12, lineHeight: 16, letterSpacing: 0.1 },
   /** Figures in running text and tables: money, phone numbers, dates. */
-  num: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 20, ...TABULAR },
-  mono: { fontFamily: fonts.mono, fontSize: 14, lineHeight: 20 },
+  num: { ...fonts.medium, fontSize: 15, lineHeight: 20, ...TABULAR },
+  mono: { ...fonts.mono, fontSize: 14, lineHeight: 20 },
 } satisfies Record<string, TextStyle>;
 
 export type TxtVariant = keyof typeof variants;
@@ -40,7 +38,7 @@ export function Txt({ v = 'body', c = 'ink', center, tabular, style, ...rest }: 
       accessibilityRole={role}
       maxFontSizeMultiplier={1.6}
       {...rest}
-      style={[variants[v], { color: colors[c] }, tabular && !DISPLAY.has(v) && TABULAR, center && { textAlign: 'center' }, style]}
+      style={[variants[v], { color: colors[c] }, tabular && TABULAR, center && { textAlign: 'center' }, style]}
     />
   );
 }

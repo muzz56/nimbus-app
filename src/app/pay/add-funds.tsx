@@ -72,7 +72,7 @@ export default function AddFunds() {
 
   return (
     <Screen
-      back
+      sheet
       title={t('Add funds')}
       subtitle={t('Current balance {amount}', { amount: fmtMoney(balance) })}
       footer={
