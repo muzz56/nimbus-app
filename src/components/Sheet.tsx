@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { haptic } from '@/lib/haptics';
-import { motion, radius, space, TOUCH, useColors } from '@/theme';
+import { motion, radius, space, TOUCH, useColors, useScheme } from '@/theme';
 
 import { Icon } from './Icon';
 import { Portal } from './Portal';
@@ -87,6 +87,7 @@ function SheetBody({ open, title, subtitle, footer, detents, onClose, onClosed, 
   const t = useT();
   const insets = useSafeAreaInsets();
   const [areaH, setAreaH] = useState(0);
+  const dark = useScheme() === 'dark';
   const [panelH, setPanelH] = useState(0);
   const ty = useSharedValue(OFFSCREEN); // 0 = fully open; panelH = off screen
   const hidden = useSharedValue(OFFSCREEN);
@@ -171,6 +172,8 @@ function SheetBody({ open, title, subtitle, footer, detents, onClose, onClosed, 
           styles.panel,
           tall && areaH ? { height: areaH * TALL } : { maxHeight: '90%' },
           { backgroundColor: c.bg, paddingBottom: footer ? 0 : Math.max(insets.bottom, space.lg) },
+          // In dark mode a hairline lifts the sheet's edge off the dimmed screen behind it.
+          dark && { borderWidth: StyleSheet.hairlineWidth, borderBottomWidth: 0, borderColor: c.lineStrong },
           panelStyle,
         ]}>
         <View {...pan.panHandlers} style={styles.drag}>
