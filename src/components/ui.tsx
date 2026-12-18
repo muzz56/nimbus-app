@@ -56,7 +56,7 @@ export function Button({ label, onPress, variant = 'primary', icon, iconRight, l
       accessibilityRole="button"
       accessibilityLabel={a11yLabel ?? label}
       accessibilityHint={a11yHint}
-      accessibilityState={{ disabled: !!off, busy: !!loading }}
+      aria-busy={!!loading}
       disabled={off}
       onPress={() => {
         haptic.tap();
@@ -178,7 +178,7 @@ export function Choice({ title, subtitle, selected, onPress, icon, right, badge,
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
       accessibilityLabel={[title, subtitle, badge].filter(Boolean).join(', ')}
       onPress={() => {
         haptic.tap();
@@ -310,7 +310,6 @@ export function ToggleRow({
   return (
     <Pressable
       accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
       aria-checked={value}
       accessibilityLabel={title}
       accessibilityHint={subtitle}
@@ -363,8 +362,6 @@ export function Checkbox({ checked, onChange, label }: { checked: boolean; onCha
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
-      // react-native-web drops a false `checked`; the checkbox role needs aria-checked either way.
       aria-checked={checked}
       accessibilityLabel={label}
       onPress={() => {
@@ -389,7 +386,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected }}
+      aria-pressed={selected}
       accessibilityLabel={label}
       onPress={() => {
         haptic.tap();
@@ -429,7 +426,7 @@ export function Segmented<T extends string>({
           <Pressable
             key={o.value}
             accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
+            aria-selected={on}
             accessibilityLabel={o.label}
             onPress={() => {
               haptic.tap();

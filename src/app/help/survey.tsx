@@ -64,7 +64,7 @@ export default function Survey() {
                 <Pressable
                   key={n}
                   accessibilityRole="radio"
-                  accessibilityState={{ checked: on }}
+                  aria-checked={on}
                   accessibilityLabel={t('{n} out of 5', { n })}
                   onPress={() => {
                     haptic.tap();

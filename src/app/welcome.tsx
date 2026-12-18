@@ -11,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useScreenWidth } from '@/components/DeviceFrame';
 import { Icon } from '@/components/Icon';
 import { Lockup } from '@/components/Logo';
 import { SourceBadge } from '@/components/SourceBadge';
@@ -32,7 +33,9 @@ export default function Welcome() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const set = useApp((s) => s.set);
+  const screenW = useScreenWidth();
   const [w, setW] = useState(0);
+  const sw = w || screenW; // slide width: measured, or the screen's until then
   const [h, setH] = useState(0);
   const [index, setIndex] = useState(0);
   const x = useSharedValue(0);
@@ -48,7 +51,7 @@ export default function Welcome() {
   };
 
   const goTo = (i: number) => {
-    ref.current?.scrollTo({ x: i * w, animated: true });
+    ref.current?.scrollTo({ x: i * sw, animated: true });
     setIndex(i);
   };
 
@@ -77,37 +80,37 @@ export default function Welcome() {
       </View>
 
       <View style={{ flex: 1 }} onLayout={onLayout}>
-        {w > 0 ? (
-          <Animated.ScrollView
-            ref={ref}
-            style={{ flex: 1 }}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            onScroll={onScroll}
-            scrollEventThrottle={16}
-            onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / w))}
-            onScrollEndDrag={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / w))}>
-            {SLIDES.map((s, i) => (
-              <View
-                key={s.title}
-                style={[styles.slide, { width: w, height: h }]}
-                accessible
-                accessibilityLabel={`${t(s.title)} ${t(s.body)}`}
-                aria-hidden={i !== index}>
-                <Parallax i={i} x={x} w={w}>
-                  {i === 0 ? <PlansVignette /> : i === 1 ? <SetupVignette /> : <GlanceVignette />}
-                </Parallax>
-                <View style={{ gap: space.md }}>
-                  <Txt v="display">{t(s.title)}</Txt>
-                  <Txt c="muted" style={{ maxWidth: 340 }}>
-                    {t(s.body)}
-                  </Txt>
-                </View>
+        {/* Laid out at the screen width from the first frame, so the first heading paints with
+            the page; onLayout then corrects the size if it differs. */}
+        <Animated.ScrollView
+          ref={ref}
+          style={{ flex: 1 }}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / sw))}
+          onScrollEndDrag={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / sw))}>
+          {SLIDES.map((s, i) => (
+            <View
+              key={s.title}
+              style={[styles.slide, h ? { width: sw, height: h } : { width: sw, flex: 1 }]}
+              accessible
+              accessibilityLabel={`${t(s.title)} ${t(s.body)}`}
+              aria-hidden={i !== index}>
+              <Parallax i={i} x={x} w={sw}>
+                {i === 0 ? <PlansVignette /> : i === 1 ? <SetupVignette /> : <GlanceVignette />}
+              </Parallax>
+              <View style={{ gap: space.md }}>
+                <Txt v="display">{t(s.title)}</Txt>
+                <Txt c="muted" style={{ maxWidth: 340 }}>
+                  {t(s.body)}
+                </Txt>
               </View>
-            ))}
-          </Animated.ScrollView>
-        ) : null}
+            </View>
+          ))}
+        </Animated.ScrollView>
       </View>
 
       <View style={styles.dots} accessibilityRole="tablist" accessibilityLabel={t('Intro slides')}>
@@ -115,11 +118,11 @@ export default function Welcome() {
           <Pressable
             key={s.title}
             accessibilityRole="tab"
-            accessibilityState={{ selected: i === index }}
+            aria-selected={i === index}
             accessibilityLabel={t('Slide {n} of {of}', { n: i + 1, of: SLIDES.length })}
             onPress={() => goTo(i)}
             style={styles.dotHit}>
-            <Dot i={i} x={x} w={w} />
+            <Dot i={i} x={x} w={sw} />
           </Pressable>
         ))}
       </View>

@@ -27,6 +27,14 @@ if (typeof document !== 'undefined' && !document.getElementById('nb-web-css')) {
   document.head.appendChild(el);
 }
 
+const isFramed = (width: number, height: number) => width >= 768 && height >= 560;
+
+/** The width the app is laid out at: the phone's screen in the frame, or the whole window. */
+export function useScreenWidth() {
+  const { width, height } = useWindowDimensions();
+  return isFramed(width, height) ? W : width;
+}
+
 /**
  * Wide screens get a centred phone with a short intro beside it. Phones and
  * narrow windows get the app full screen.
@@ -38,7 +46,7 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.style.setProperty('--nb-focus', c.focus);
   }, [c.focus]);
-  const framed = width >= 768 && height >= 560;
+  const framed = isFramed(width, height);
   if (!framed)
     return (
       <View role="main" style={{ flex: 1 }}>
