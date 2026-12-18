@@ -31,11 +31,6 @@ const meta = [
 ].join("");
 if (!html.includes("name=\"description\"")) html = html.replace("</head>", meta + "</head>");
 html = html.replace("<body>", "<body style=\"background:#151312\">");
-// A launch screen, as a native app has: the mark, centred, painted with the HTML. React replaces
-// it when it first renders into #root, so it costs no layout shift.
-const bars = [9.5, 21.625, 33.75, 45.875].map((x) => `<rect x="${x}" y="14" width="8.625" height="36" fill="#FF5A36"/>`).join("");
-const launch = `<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center" aria-hidden="true"><svg width="72" height="45" viewBox="9.5 18 45 28"><defs><clipPath id="launch"><circle cx="27.5" cy="32" r="14"/><circle cx="44.5" cy="36" r="10"/><rect x="9.5" y="32" width="45" height="14" rx="7"/></clipPath></defs><g clip-path="url(#launch)">${bars}</g></svg></div>`;
-html = html.replace("<div id=\"root\"></div>", `<div id="root">${launch}</div>`);
 // Every route needs the root layout chunk, but the entry script only asks for it once it
 // has run. Preload it so it downloads alongside the entry. It is the _layout chunk that
 // carries the root providers (it mentions "SafeAreaProvider" or "PortalHost"); the tabs
